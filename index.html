@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>อี้จิง ๖๔ ขุ่ย</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#c9a84c;--gold2:#e8c97a;--red:#8b1a1a;
+  --bg:#07091a;--card:#0d1228;--card2:#111830;
+  --light:#e8e2f8;--dim:#8090b8;--border:#1c2e52;
+  --text:#c8c0e8
+}
+body{background:var(--bg);color:var(--light);font-family:'Sarabun',sans-serif;min-height:100vh;
+  background-image:radial-gradient(ellipse at 20% 15%,rgba(80,50,180,.14) 0,transparent 55%),
+  radial-gradient(ellipse at 80% 85%,rgba(201,168,76,.07) 0,transparent 55%)}
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap');
+
+/* ---------- layout ---------- */
+#app{max-width:680px;margin:0 auto;padding:20px 16px 60px}
+
+/* ---------- header ---------- */
+.header{text-align:center;padding:36px 0 28px}
+.header h1{font-size:3.2rem;letter-spacing:.3em;color:var(--gold);
+  text-shadow:0 0 40px rgba(201,168,76,.4);font-weight:300}
+.header p{color:var(--dim);font-size:.95rem;margin-top:6px;letter-spacing:.05em}
+.bagua{font-size:1.4rem;letter-spacing:.4em;color:var(--gold2);opacity:.5;margin-top:10px}
+
+/* ---------- screens ---------- */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ---------- question screen ---------- */
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:28px 24px;margin-bottom:20px}
+.card-title{color:var(--gold);font-size:1.05rem;margin-bottom:14px;letter-spacing:.06em}
+textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  color:var(--light);font-family:inherit;font-size:1rem;padding:12px;resize:none;
+  outline:none;line-height:1.6;transition:border-color .2s}
+textarea:focus{border-color:var(--gold)}
+textarea::placeholder{color:var(--dim)}
+
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;
+  font-family:inherit;font-size:1.05rem;font-weight:600;letter-spacing:.08em;
+  transition:all .25s;margin-top:14px}
+.btn-gold{background:linear-gradient(135deg,#8a6820,var(--gold));color:#1a0e00}
+.btn-gold:hover{background:linear-gradient(135deg,var(--gold),var(--gold2));transform:translateY(-1px);
+  box-shadow:0 6px 24px rgba(201,168,76,.3)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--dim);font-size:.9rem;margin-top:10px}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- toss screen ---------- */
+.toss-header{text-align:center;margin-bottom:24px}
+.toss-header h2{color:var(--gold);font-size:1.4rem;letter-spacing:.1em}
+.toss-header p{color:var(--dim);font-size:.9rem;margin-top:6px}
+.progress-line{color:var(--dim);font-size:.85rem;text-align:center;margin-bottom:6px}
+.progress-bar-wrap{background:var(--border);border-radius:4px;height:4px;margin-bottom:24px}
+.progress-bar{background:var(--gold);height:4px;border-radius:4px;transition:width .4s}
+
+.coins-area{display:flex;justify-content:center;gap:24px;margin:28px 0}
+.coin{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;border:2px solid var(--border);background:var(--card2);
+  transition:all .3s;user-select:none}
+.coin.heads{border-color:var(--gold);box-shadow:0 0 18px rgba(201,168,76,.35)}
+.coin.tails{border-color:#5a4a3a}
+.coin.spinning{animation:spin .5s linear}
+@keyframes spin{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+
+.lines-preview{display:flex;flex-direction:column;gap:10px;align-items:center;margin:20px 0}
+.line-row{display:flex;align-items:center;gap:12px;width:200px}
+.line-num{color:var(--dim);font-size:.8rem;width:20px;text-align:right}
+.line-gfx{flex:1;display:flex;gap:6px;align-items:center}
+.seg{height:8px;border-radius:2px;background:var(--gold);transition:all .3s}
+.seg.yang{flex:1}
+.seg.yin-l{flex:1}
+.seg.yin-r{flex:1}
+.line-row.changing .seg{background:#e05050}
+.line-row.empty .seg{background:var(--border);opacity:.4}
+
+.toss-result-line{text-align:center;color:var(--dim);font-size:.9rem;min-height:22px;margin-bottom:8px}
+.toss-result-line span{color:var(--gold)}
+
+/* ---------- result screen ---------- */
+.hex-display{text-align:center;padding:32px 0 24px}
+.hex-char{font-size:5rem;line-height:1;color:var(--gold);text-shadow:0 0 30px rgba(201,168,76,.5)}
+.hex-name{margin-top:10px}
+.hex-name-zh{font-size:2rem;color:var(--gold2)}
+.hex-name-num{color:var(--dim);font-size:.85rem;margin-top:2px}
+.hex-name-thai{font-size:1.3rem;margin-top:6px;font-weight:600}
+.hex-trigrams{color:var(--dim);font-size:.85rem;margin-top:4px;letter-spacing:.05em}
+
+.lines-display{display:flex;flex-direction:column;gap:8px;align-items:center;margin:20px auto;width:fit-content}
+.result-line{display:flex;align-items:center;gap:14px}
+.result-line .lnum{color:var(--dim);font-size:.78rem;width:22px;text-align:right}
+.result-line .lgfx{display:flex;gap:5px;align-items:center;width:140px}
+.result-line .lseg{height:10px;border-radius:2px;background:var(--gold)}
+.result-line .lseg.yang{flex:1}
+.result-line .lseg.yin{flex:1}
+.result-line .ldot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.result-line.changing .lseg{background:#e05050}
+.result-line.changing .ldot{background:#e05050}
+.result-line.static .ldot{opacity:0}
+
+.section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.sec-label{color:var(--gold);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px;opacity:.8}
+.sec-body{color:var(--light);line-height:1.75;font-size:.97rem}
+.sec-body.dim{color:var(--dim);font-size:.92rem}
+
+.changing-lines-section{border-color:#4a2020}
+.changing-lines-section .sec-label{color:#e05050}
+.line-item{border-left:2px solid #e05050;background:rgba(224,80,80,.06);
+  border-radius:0 8px 8px 0;padding:11px 14px;margin-bottom:10px}
+.line-item:last-child{margin-bottom:0}
+.li-head{color:#e88;font-weight:600;font-size:.93rem;margin-bottom:5px}
+.li-dir{color:var(--dim);font-weight:400;font-size:.78rem}
+.li-text{color:var(--text);font-size:.92rem;line-height:1.6}
+
+/* ---------- help icon ---------- */
+.sec-label-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sec-label-row .sec-label{margin-bottom:0}
+.help-icon{width:19px;height:19px;border-radius:50%;border:1px solid var(--dim);
+  background:transparent;color:var(--dim);font-size:.72rem;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;
+  font-family:inherit;transition:all .2s;flex-shrink:0}
+.help-icon:hover{border-color:var(--gold);color:var(--gold)}
+.help-text{display:none;background:rgba(201,168,76,.07);border-left:2px solid var(--gold);
+  border-radius:0 6px 6px 0;padding:10px 13px;margin-bottom:12px;
+  color:var(--dim);font-size:.88rem;line-height:1.65}
+.help-text.show{display:block}
+
+.cat-label{color:var(--dim);font-size:.82rem;margin:14px 0 9px}
+.cat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.cat-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:30px;
+  border:1px solid var(--line);background:rgba(255,255,255,.02);color:var(--dim);
+  font-family:inherit;font-size:.9rem;cursor:pointer;transition:all .18s}
+.cat-chip .cc-icon{font-size:1rem}
+.cat-chip:hover{border-color:var(--gold);color:var(--text)}
+.cat-chip.active{border-color:var(--gold);background:rgba(201,168,76,.14);color:var(--gold);font-weight:600}
+.cat-lens{display:flex;gap:9px;text-align:left;margin-top:12px;padding:12px 14px;
+  border-radius:9px;background:rgba(201,168,76,.06);border:1px solid rgba(201,168,76,.18);
+  font-size:.95rem;line-height:1.6}
+.cat-lens .cl-label{color:var(--gold);font-weight:700;flex-shrink:0}
+.cat-lens .cl-text{color:var(--text)}
+
+.verdict-card{border:1px solid;border-radius:14px;padding:18px 18px 16px;margin:22px 0 8px;text-align:center}
+.verdict-pill{display:inline-flex;align-items:center;gap:8px;font-size:1.05rem;font-weight:700;
+  padding:7px 18px;border-radius:30px;border:1px solid;margin-bottom:13px}
+.verdict-pill .vp-icon{font-size:1.15rem}
+.verdict-summary{font-size:1.12rem;line-height:1.55;color:var(--text);font-weight:600;margin-bottom:14px}
+.verdict-advice{display:flex;gap:9px;text-align:left;background:rgba(255,255,255,.04);
+  border-radius:9px;padding:12px 14px;font-size:.95rem;line-height:1.6}
+.verdict-advice .va-label{color:var(--gold);font-weight:700;flex-shrink:0}
+.verdict-advice .va-text{color:var(--dim)}
+
+/* ---------- about modal ---------- */
+.about-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  align-items:center;justify-content:center;padding:20px}
+.about-overlay.open{display:flex}
+.about-box{background:var(--card);border:1px solid var(--border);border-radius:16px;
+  max-width:620px;width:100%;max-height:85vh;overflow-y:auto;padding:28px 24px;position:relative}
+.about-close{position:absolute;top:14px;right:16px;background:transparent;border:none;
+  color:var(--dim);font-size:1.3rem;cursor:pointer;line-height:1;padding:4px 8px}
+.about-close:hover{color:var(--gold)}
+.about-title{color:var(--gold);font-size:1.3rem;font-weight:700;letter-spacing:.08em;margin-bottom:18px}
+.about-section{margin-bottom:18px}
+.about-section h3{color:var(--gold2);font-size:.92rem;font-weight:700;letter-spacing:.1em;
+  margin-bottom:8px;text-transform:uppercase;opacity:.85}
+.about-section p{color:var(--text,var(--light));line-height:1.75;font-size:.95rem}
+.about-section ul{padding-left:18px;color:var(--text,var(--light));line-height:1.9;font-size:.93rem}
+.about-section li{margin-bottom:4px}
+.about-btn{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 18px;
+  border-radius:30px;border:1px solid var(--border);background:transparent;
+  color:var(--dim);font-family:inherit;font-size:.88rem;cursor:pointer;transition:all .2s}
+.about-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+.transform-arrow{text-align:center;padding:16px 0;color:var(--dim);font-size:1.5rem}
+.hex-mini{display:inline-flex;flex-direction:column;gap:5px;align-items:center}
+.hex-mini .lm{display:flex;gap:4px;width:80px}
+.hex-mini .sm{height:7px;border-radius:2px;background:var(--gold2);flex:1}
+
+.restart-btn{margin-top:24px}
+
+/* ---------- decoration ---------- */
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;opacity:.5}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.78rem;margin-right:6px;margin-bottom:6px}
+.tag-yang{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3)}
+.tag-yin{background:rgba(80,80,120,.15);color:#8080c0;border:1px solid rgba(80,80,120,.3)}
+
+.fade-in{animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:0}}
+
+footer{text-align:center;color:var(--dim);font-size:.78rem;padding-top:20px;opacity:.5}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>易經</h1>
+    <p>อี้จิง · คัมภีร์แห่งการเปลี่ยนแปลง</p>
+    <div class="bagua">☰ ☱ ☲ ☳ ☴ ☵ ☶ ☷</div>
+    <button class="about-btn" onclick="openAbout()">☯ อ่านที่มาของอี้จิง</button>
+  </div>
+
+  <!-- ABOUT MODAL -->
+  <div class="about-overlay" id="about-overlay" onclick="if(event.target===this)closeAbout()">
+    <div class="about-box">
+      <button class="about-close" onclick="closeAbout()">✕</button>
+      <div class="about-title">易經 — ที่มาของอี้จิง</div>
+
+      <div class="about-section">
+        <h3>คัมภีร์เก่าแก่ที่สุดในโลก</h3>
+        <p>อี้จิง (易經) หรือ "คัมภีร์แห่งการเปลี่ยนแปลง" มีอายุกว่า <b>3,000 ปี</b> เป็นหนึ่งในคัมภีร์จีนที่เก่าแก่และทรงอิทธิพลที่สุด ใช้เป็นเครื่องมือทำนาย ปรัชญา และระบบจัดระเบียบความคิดมาตลอด</p>
+      </div>
+
+      <div class="about-section">
+        <h3>ลำดับเวลา</h3>
+        <ul>
+          <li><b>~3,000 ปีก่อน ค.ศ.</b> — พระเจ้าฝูซี (伏羲) สังเกตธรรมชาติแล้วสร้าง <b>ตรีแกรม 8 บท</b> (☰☷☳☵☱☶☴☲)</li>
+          <li><b>~1,100 ปีก่อน ค.ศ.</b> — พระเจ้าเหวินหวัง (文王) เรียงตรีแกรม 2 ชั้นเป็น <b>ขุ่ย 64 บท</b> และเขียน <b>คำพยากรณ์</b> (卦辞)</li>
+          <li><b>ดยุ๊คแห่งโจว</b> (周公 โจวกง) พระโอรส เพิ่มคำอธิบาย <b>รายเส้น 384 เส้น</b> (爻辞)</li>
+          <li><b>~500 ปีก่อน ค.ศ.</b> — ขงจื้อ (孔子) เขียน "ปีก 10 เล่ม" ยกระดับอี้จิงสู่ปรัชญา</li>
+        </ul>
+      </div>
+
+      <div class="about-section">
+        <h3>หลักการพื้นฐาน</h3>
+        <p>อี้จิงมองว่าทุกสิ่งในจักรวาลประกอบด้วยพลัง 2 ขั้ว — <b>หยาง</b> (⚊ พลังส่ง แข็งแกร่ง) และ <b>หยิน</b> (⚋ พลังรับ อ่อนยืดหยุ่น) — ที่หมุนเวียนสลับกันตลอดเวลา ขุ่ยทั้ง 64 บทแสดงสถานการณ์ต่างๆ ที่เกิดจากการผสมผสานของหยิน-หยางใน 6 ตำแหน่ง</p>
+      </div>
+
+      <div class="about-section">
+        <h3>วิธีทำนาย</h3>
+        <p>ดั้งเดิมใช้ <b>ก้านหญ้าแห้ง 50 ก้าน</b> ซึ่งซับซ้อนมาก ต่อมานิยม <b>โยนเหรียญ 3 เหรียญ × 6 ครั้ง</b> (หัว=3 ก้อย=2 รวม 6-9) — วิธีที่แอปนี้ใช้</p>
+      </div>
+
+      <div class="about-section">
+        <h3>อี้จิงไม่ใช่โชคชะตาตายตัว</h3>
+        <p>คำทำนายอี้จิงไม่ได้บอกว่า "จะต้องเกิดอะไร" แต่สะท้อน <b>พลังงานของสถานการณ์ในขณะนั้น</b> เหมือนเข็มทิศที่ช่วยให้มองเห็นทิศทาง — การตัดสินใจยังอยู่ในมือของคุณเสมอ</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: question -->
+  <div id="s-question" class="screen active">
+    <div class="card">
+      <div class="card-title">⟡ ตั้งจิตถามคำถาม</div>
+      <textarea id="question-input" rows="4" placeholder="พิมพ์คำถามของคุณที่นี่ หรือเว้นว่างเพื่อถามถึงภาพรวมชีวิต&#10;&#10;เช่น: ธุรกิจที่กำลังจะเริ่มต้นมีแนวโน้มอย่างไร?"></textarea>
+      <div class="cat-label">เรื่องที่อยากถาม</div>
+      <div class="cat-chips" id="cat-chips"></div>
+      <button class="btn btn-gold" onclick="startReading()">☯ เริ่มทำนาย</button>
+    </div>
+    <div class="card" style="opacity:.7">
+      <div class="card-title">วิธีใช้</div>
+      <p style="color:var(--dim);font-size:.9rem;line-height:1.7">
+        ระบบจะโยนเหรียญ ๓ เหรียญ ๖ ครั้ง เพื่อสร้างขุ่ย (เฮกซะแกรม) ขึ้นมา<br>
+        แต่ละโยนจะให้เส้น 1 เส้น จากล่างขึ้นบน รวม ๖ เส้น<br>
+        หากมีเส้นเคลื่อน (Moving Line) จะแสดงขุ่ยที่แปรเปลี่ยนด้วย
+      </p>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: toss -->
+  <div id="s-toss" class="screen">
+    <div class="toss-header">
+      <h2>☯ กำลังทำนาย</h2>
+      <p id="question-display" style="color:var(--dim);font-size:.88rem;margin-top:6px"></p>
+    </div>
+    <div class="progress-line" id="progress-text">เส้นที่ <span id="line-count">0</span> / 6</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    <div class="coins-area">
+      <div class="coin" id="coin0">🪙</div>
+      <div class="coin" id="coin1">🪙</div>
+      <div class="coin" id="coin2">🪙</div>
+    </div>
+    <div class="toss-result-line" id="toss-msg">&nbsp;</div>
+    <div class="lines-preview" id="lines-preview"></div>
+    <button class="btn btn-gold" id="toss-btn" onclick="tossLine()">โยนเหรียญ</button>
+    <button class="btn btn-ghost" onclick="resetApp()">← เริ่มใหม่</button>
+  </div>
+
+  <!-- SCREEN 3: result -->
+  <div id="s-result" class="screen">
+    <div id="result-content"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+      <button class="btn btn-gold" id="export-btn" onclick="exportText()">⬇ บันทึกคำทำนาย (.txt)</button>
+      <button class="btn btn-ghost" id="export-img-btn" onclick="exportImageCanvas()" style="margin-top:0">🖼 แชร์เป็นรูปภาพ</button>
+    </div>
+    <button class="btn btn-ghost restart-btn" onclick="resetApp()">← ทำนายใหม่</button>
+    <footer>อี้จิง · คัมภีร์แห่งการเปลี่ยนแปลง · ๖๔ ขุ่ย</footer>
+  </div>
+</div>
+
+<script>
+// =============================================
+// HEXAGRAM DATA — All 64
+// lines: [line1, line2, line3, line4, line5, line6] bottom→top, 1=yang 0=yin
+// =============================================
+const TRIGRAMS = {
+  Q:{name:'เฉียน',sym:'☰',th:'ฟ้า'},
+  K:{name:'คุน',sym:'☷',th:'แผ่นดิน'},
+  Zh:{name:'เจิ้น',sym:'☳',th:'ฟ้าร้อง'},
+  Ka:{name:'คาน',sym:'☵',th:'น้ำ'},
+  D:{name:'ตุ้ย',sym:'☱',th:'ทะเลสาบ'},
+  G:{name:'เกิ้น',sym:'☶',th:'ภูเขา'},
+  X:{name:'ซวน',sym:'☴',th:'ลม'},
+  L:{name:'หลี',sym:'☲',th:'ไฟ'},
+};
+
+const H = [null, // index 0 unused
+// 1
+{nameZh:'乾',nameEn:'Qian',nameThai:'เฉียน — ฟ้า',up:'Q',lo:'Q',lines:[1,1,1,1,1,1],
+ judgment:'สร้างสรรค์อย่างยิ่งใหญ่ ประสบความสำเร็จ ก้าวหน้า มุ่งมั่น และเพียร',
+ image:'ฟ้าโคจรอย่างทรงพลัง บัณฑิตย์หมั่นขัดเกลาตนเองไม่หยุดยั้ง',
+ meaning:'พลังสร้างสรรค์บริสุทธิ์สูงสุด เวลาแห่งการริเริ่ม ความกล้าหาญและความเป็นผู้นำจะนำสู่ความสำเร็จ จงเดินหน้าด้วยความมุ่งมั่น'},
+// 2
+{nameZh:'坤',nameEn:'Kun',nameThai:'คุน — แผ่นดิน',up:'K',lo:'K',lines:[0,0,0,0,0,0],
+ judgment:'ยอมเยี่ยงแม่ม้า ความสำเร็จอันยิ่งใหญ่ เป็นประโยชน์ในการยึดมั่นความถูกต้อง',
+ image:'ดินทอดกว้างใหญ่ไพศาล บัณฑิตย์รองรับสรรพสิ่งด้วยคุณธรรมอันหนักแน่น',
+ meaning:'พลังแห่งการรับ ความอ่อนน้อม และการยอมรับ การรับฟัง ความอดทน และการให้กำลังใจผู้อื่นคือหนทางสู่ความสำเร็จในตอนนี้'},
+// 3
+{nameZh:'屯',nameEn:'Zhun',nameThai:'จุน — ยากเบื้องต้น',up:'Ka',lo:'Zh',lines:[1,0,0,0,1,0],
+ judgment:'ความสำเร็จอันยิ่งใหญ่ ความมุ่งมั่น ไม่ควรไปไหน แต่ควรสร้างเจ้าเหนือหัว',
+ image:'เมฆและฟ้าร้องยามเริ่มต้น บัณฑิตย์เร่งตระเตรียมและจัดระเบียบ',
+ meaning:'จุดเริ่มต้นที่ยากลำบาก เหมือนต้นงอกแทงดิน ต้องใช้ความอดทน ขอความช่วยเหลือจากผู้อื่น ยังไม่ใช่เวลาดำเนินการใหญ่'},
+// 4
+{nameZh:'蒙',nameEn:'Meng',nameThai:'เมิ้ง — เยาว์วัย',up:'G',lo:'Ka',lines:[0,1,0,0,0,1],
+ judgment:'ความสำเร็จ ฉันไม่แสวงเยาวชน เยาวชนแสวงฉัน การถามครั้งแรกฉันบอก ซักถามอีกเป็นความหมิ่นประมาท',
+ image:'ตาน้ำผุดจากเชิงเขา บัณฑิตย์หมั่นปลูกฝังคุณธรรมด้วยความเด็ดเดี่ยว',
+ meaning:'เวลาแห่งการเรียนรู้และการแนะนำ หากเป็นผู้สอน จงชัดเจนแต่อย่าซ้ำซ้อน หากเป็นผู้เรียน จงถ่อมตนรับฟัง'},
+// 5
+{nameZh:'需',nameEn:'Xu',nameThai:'ซวี — รอคอย',up:'Ka',lo:'Q',lines:[1,1,1,0,1,0],
+ judgment:'มีความจริงใจ รุ่งเรืองและเจริญ มุ่งมั่น โชคดีที่จะข้ามน้ำใหญ่',
+ image:'เมฆขึ้นสู่ฟ้า บัณฑิตย์กินดื่มและร่าเริง',
+ meaning:'รอคอยด้วยความมั่นใจ เวลายังไม่สุก ความพยายามกระโดดข้ามขั้นตอนจะไร้ผล จงเลี้ยงกำลังในการรอ โชคดีรออยู่ข้างหน้า'},
+// 6
+{nameZh:'訟',nameEn:'Song',nameThai:'ซ่ง — ขัดแย้ง',up:'Q',lo:'Ka',lines:[0,1,0,1,1,1],
+ judgment:'มีความจริงใจแต่ถูกกีดกัน ด้วยความระแวดระวังนำมาซึ่งโชคดี ผู้ยิ่งใหญ่นำมาซึ่งโชคดี ข้ามน้ำใหญ่นำมาซึ่งความโชคร้าย',
+ image:'ฟ้าและน้ำเคลื่อนสวนทาง บัณฑิตย์วางแผนทุกสิ่งตั้งแต่เริ่มต้น',
+ meaning:'มีความขัดแย้งหรือข้อพิพาท หลีกเลี่ยงการฟ้องร้องหากเป็นไปได้ ประนีประนอมดีกว่าสู้จนแพ้ อย่าเริ่มการกระทำใหม่ขนาดใหญ่'},
+// 7
+{nameZh:'師',nameEn:'Shi',nameThai:'ซือ — กองทัพ',up:'K',lo:'Ka',lines:[0,1,0,0,0,0],
+ judgment:'กองทัพต้องการความเข้มแข็งและผู้นำที่ดี โชคดี ไม่มีโทษ',
+ image:'น้ำอยู่ใต้แผ่นดิน บัณฑิตย์รวบรวมมวลชนและปลุกใจประชาชน',
+ meaning:'ต้องการการจัดระเบียบและผู้นำที่เข้มแข็ง ความสำเร็จมาจากระเบียบวินัยและความร่วมมือ ผู้นำที่ดีจะได้รับการสนับสนุน'},
+// 8
+{nameZh:'比',nameEn:'Bi',nameThai:'ปี้ — สามัคคี',up:'Ka',lo:'K',lines:[0,0,0,0,1,0],
+ judgment:'โชคดี สอบถามพระวรจารย์ ความมั่นคงและความมุ่งมั่น ไม่มีโทษ ผู้ที่ไม่แน่ใจย่อมมา สายเกินไปจะนำมาซึ่งโชคร้าย',
+ image:'น้ำอยู่บนแผ่นดิน กษัตริย์สร้างอาณาจักรและผูกสัมพันธ์กับเหล่าเจ้าเมือง',
+ meaning:'ความสามัคคีและการเป็นพันธมิตร จงหาคนที่ใช่มาร่วมเดินทาง ความสัมพันธ์ที่ดีจะนำสู่ความสำเร็จ ผู้โดดเดี่ยวจะเสียเปรียบ'},
+// 9
+{nameZh:'小畜',nameEn:'Xiao Chu',nameThai:'เสี่ยวชู — สะสมเล็กน้อย',up:'X',lo:'Q',lines:[1,1,1,0,1,1],
+ judgment:'ประสบความสำเร็จ เมฆหนาทึบจากทิศตะวันตก แต่ฝนยังไม่ตก',
+ image:'ลมพัดผ่านฟ้า บัณฑิตย์ขัดเกลาศีลธรรมและทักษะ',
+ meaning:'ความก้าวหน้าเล็กน้อย อย่าบังคับสิ่งใหญ่ในตอนนี้ รวบรวมพลัง ขัดเกลาทักษะ และรอเวลาเหมาะสม ลมแรงแต่ฝนยังไม่มา'},
+// 10
+{nameZh:'履',nameEn:'Lu',nameThai:'หลี่ — เดินตาม',up:'Q',lo:'D',lines:[1,1,0,1,1,1],
+ judgment:'เหยียบหางเสือ เสือไม่กัดคน ความสำเร็จ',
+ image:'ฟ้าอยู่เหนือทะเลสาบ บัณฑิตย์แยกแยะสูงต่ำและวางความเหมาะสมให้ประชาชน',
+ meaning:'ดำเนินชีวิตด้วยความระมัดระวัง แม้อยู่ในสถานการณ์อันตราย หากประพฤติตนด้วยความสุภาพและถูกต้อง ก็จะผ่านพ้นได้โดยไม่เป็นอันตราย'},
+// 11
+{nameZh:'泰',nameEn:'Tai',nameThai:'ไท่ — สงบสุข',up:'K',lo:'Q',lines:[1,1,1,0,0,0],
+ judgment:'เล็กไปใหญ่มา โชคดีและประสบความสำเร็จ',
+ image:'ฟ้าและแผ่นดินรวมเป็นหนึ่ง กษัตริย์ดูแลหล่อเลี้ยงสวรรค์และแผ่นดิน',
+ meaning:'ช่วงเวลาแห่งสันติสุขและความเจริญรุ่งเรือง สิ่งเล็กน้อยหายไป สิ่งยิ่งใหญ่มาถึง ธรรมชาติและมนุษย์อยู่ในความกลมกลืน'},
+// 12
+{nameZh:'否',nameEn:'Pi',nameThai:'ปี่ — หยุดชะงัก',up:'Q',lo:'K',lines:[0,0,0,1,1,1],
+ judgment:'ชนชั่วร้ายมา ไม่เป็นประโยชน์สำหรับบัณฑิตย์ที่จะยึดมั่น ใหญ่ไปเล็กมา',
+ image:'ฟ้าและแผ่นดินไม่สื่อสารกัน บัณฑิตย์เก็บตัวและหลีกเลี่ยงปัญหา',
+ meaning:'เวลาแห่งการหยุดชะงักและความล้มเหลว พลังชั่วร้ายมีอิทธิพล จงอดทนและเก็บตัว อย่าลงทุนหรือดำเนินการใหญ่ในช่วงนี้'},
+// 13
+{nameZh:'同人',nameEn:'Tong Ren',nameThai:'ถงเหริน — ร่วมมือ',up:'Q',lo:'L',lines:[1,0,1,1,1,1],
+ judgment:'ร่วมมือกับผู้คนในที่โล่งแจ้ง ประสบความสำเร็จ มีประโยชน์ที่จะข้ามน้ำใหญ่ บัณฑิตย์มุ่งมั่น',
+ image:'ฟ้าและไฟ บัณฑิตย์แยกแยะสิ่งต่างๆตามชนชั้นและกลุ่ม',
+ meaning:'ความร่วมมือและความเป็นพี่น้อง ความสำเร็จมาจากการทำงานร่วมกัน ความสามัคคีในหมู่คณะนำสู่เป้าหมายยิ่งใหญ่'},
+// 14
+{nameZh:'大有',nameEn:'Da You',nameThai:'ต้าโหย่ว — มั่งคั่ง',up:'L',lo:'Q',lines:[1,1,1,1,0,1],
+ judgment:'ความสำเร็จอันยิ่งใหญ่สูงสุด',
+ image:'ไฟอยู่บนฟ้า บัณฑิตย์ยับยั้งชั่วร้ายและเชิดชูคุณความดี',
+ meaning:'ความอุดมสมบูรณ์และความมั่งคั่งอย่างยิ่งใหญ่ ใช้ทรัพยากรด้วยความเอื้อเฟื้อและปัญญา ความสำเร็จมาถึงแล้ว จงแบ่งปัน'},
+// 15
+{nameZh:'謙',nameEn:'Qian',nameThai:'เฉียน — ถ่อมตน',up:'K',lo:'G',lines:[0,0,1,0,0,0],
+ judgment:'ประสบความสำเร็จ บัณฑิตย์มีผลสำเร็จ',
+ image:'ภูเขาอยู่ใต้แผ่นดิน บัณฑิตย์ลดสิ่งที่มากเกินไปและเพิ่มสิ่งที่ขาด ตั้งน้ำหนักสิ่งต่างๆอย่างยุติธรรม',
+ meaning:'ความสุภาพถ่อมตนคือคุณธรรมสูงสุด ผู้ที่ถ่อมตนจะได้รับการยกย่อง สิ่งที่เต็มล้นจะลดลง สิ่งที่ถ่อมจะได้รับการเพิ่ม'},
+// 16
+{nameZh:'豫',nameEn:'Yu',nameThai:'อวี้ — กระตือรือร้น',up:'Zh',lo:'K',lines:[0,0,0,1,0,0],
+ judgment:'มีประโยชน์ที่จะแต่งตั้งผู้ช่วยและเคลื่อนทัพ',
+ image:'ฟ้าร้องออกมาจากแผ่นดิน กษัตริย์บรรเลงดนตรีเพื่อบูชาผู้มีคุณ',
+ meaning:'ความกระตือรือร้นและแรงบันดาลใจ เวลาสำหรับการเฉลิมฉลองและสร้างแรงบันดาลใจ นำผู้อื่นด้วยความยินดี แต่ระวังความประมาท'},
+// 17
+{nameZh:'隨',nameEn:'Sui',nameThai:'สุย — ติดตาม',up:'D',lo:'Zh',lines:[1,0,0,1,1,0],
+ judgment:'ความสำเร็จอันยิ่งใหญ่ มุ่งมั่น ไม่มีโทษ',
+ image:'ฟ้าร้องอยู่ตรงกลางทะเลสาบ บัณฑิตย์ยามค่ำออกไปพักผ่อนฟื้นฟู',
+ meaning:'การปรับตัวและติดตาม รู้จักเวลาพักผ่อนและเวลาทำงาน ความยืดหยุ่นคือพลัง จงติดตามสิ่งที่ถูกต้องในขณะนั้น'},
+// 18
+{nameZh:'蠱',nameEn:'Gu',nameThai:'กู่ — ซ่อมแซม',up:'G',lo:'X',lines:[0,1,1,0,0,1],
+ judgment:'ความสำเร็จอันยิ่งใหญ่ มีประโยชน์ที่จะข้ามน้ำใหญ่ สามวันก่อนจุดเริ่มต้น สามวันหลังจุดเริ่มต้น',
+ image:'ลมพัดอยู่ที่ตีนเขา บัณฑิตย์ปลุกใจประชาชนและหล่อเลี้ยงคุณธรรม',
+ meaning:'แก้ไขสิ่งที่เน่าเสียและเสื่อมโทรม เหมาะสำหรับปฏิรูปและซ่อมแซม ต้องใช้ความกล้าและปัญญา ผลลัพธ์คุ้มค่า'},
+// 19
+{nameZh:'臨',nameEn:'Lin',nameThai:'หลิน — เข้าใกล้',up:'K',lo:'D',lines:[1,1,0,0,0,0],
+ judgment:'ความสำเร็จอันยิ่งใหญ่ มุ่งมั่น เมื่อถึงเดือนที่แปดจะมีโชคร้าย',
+ image:'แผ่นดินอยู่เหนือทะเลสาบ บัณฑิตย์มีเจตนาสอนและคิดอย่างไม่มีขอบเขต',
+ meaning:'เวลาแห่งการเข้าใกล้และอิทธิพล อยู่ในตำแหน่งที่ดี จงเข้าหาผู้อื่นด้วยความอบอุ่นและจริงใจ โอกาสดีอยู่ตรงหน้า'},
+// 20
+{nameZh:'觀',nameEn:'Guan',nameThai:'กวาน — พิจารณา',up:'X',lo:'K',lines:[0,0,0,0,1,1],
+ judgment:'ล้างมือแต่ยังไม่บูชา มีความจริงใจและความเคารพ',
+ image:'ลมพัดเหนือแผ่นดิน กษัตริย์ตรวจตราสี่ทิศและสังเกตประชาชน',
+ meaning:'มองดูและพิจารณาอย่างรอบคอบ เป็นเวลาสังเกตมากกว่าดำเนินการ ผู้คนมองดูคุณ จงเป็นแบบอย่างที่ดี ใช้สติปัญญาพิจารณาก่อนตัดสินใจ'},
+// 21
+{nameZh:'噬嗑',nameEn:'Shi He',nameThai:'ซื่อเหอ — กัดทะลุ',up:'L',lo:'Zh',lines:[1,0,0,1,0,1],
+ judgment:'ประสบความสำเร็จ มีประโยชน์ที่จะให้ยุติธรรมทำงาน',
+ image:'ฟ้าร้องและฟ้าผ่า กษัตริย์ทำให้กฎหมายชัดเจนและลงโทษ',
+ meaning:'กำจัดอุปสรรคขัดขวาง ต้องใช้ความเด็ดเดี่ยวในการแก้ไขปัญหา บางครั้งต้องการมาตรการที่แข็งกร้าว ยุติธรรมแต่หนักแน่น'},
+// 22
+{nameZh:'賁',nameEn:'Bi',nameThai:'ปี้ — ความงาม',up:'G',lo:'L',lines:[1,0,1,0,0,1],
+ judgment:'ประสบความสำเร็จ มีประโยชน์เล็กน้อยในการไปที่ไหนสักแห่ง',
+ image:'ไฟอยู่ที่ตีนเขา บัณฑิตย์ส่องแสงในกิจการสาธารณะแต่ไม่กล้าตัดสิน',
+ meaning:'ความงามและการประดับประดา รูปแบบภายนอกสำคัญ แต่อย่าให้ความสวยงามบดบังเนื้อหาที่แท้จริง สิ่งงามเล็กน้อยดีกว่าการดำเนินการใหญ่'},
+// 23
+{nameZh:'剝',nameEn:'Bo',nameThai:'โป — ล้มสลาย',up:'G',lo:'K',lines:[0,0,0,0,0,1],
+ judgment:'ไม่มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ภูเขาติดอยู่กับแผ่นดิน ผู้อยู่เหนือสร้างความมั่นคงให้ผู้อยู่ล่าง',
+ meaning:'เวลาแห่งการพังทลายและการสูญเสีย สิ่งชั่วร้ายกัดเซาะสิ่งดี อย่าดำเนินการ อดทนและรอเวลา ทุกอย่างวัฏจักรจะเปลี่ยน'},
+// 24
+{nameZh:'復',nameEn:'Fu',nameThai:'ฝู — กลับมา',up:'K',lo:'Zh',lines:[1,0,0,0,0,0],
+ judgment:'ประสบความสำเร็จ ออกและเข้าโดยไม่มีความเจ็บป่วย มิตรมาโดยไม่มีโทษ การกลับมาในเส้นทางของตนเอง เจ็ดวันจะกลับ มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ฟ้าร้องอยู่ตรงกลางแผ่นดิน กษัตริย์ปิดประตูในวันครีษมายัน',
+ meaning:'การกลับมาและการฟื้นฟู แสงสว่างกลับมาหลังความมืด เหมือนฤดูหนาวเปลี่ยนเป็นฤดูใบไม้ผลิ การเริ่มต้นใหม่กำลังมา'},
+// 25
+{nameZh:'無妄',nameEn:'Wu Wang',nameThai:'อู๋หวัง — บริสุทธิ์',up:'Q',lo:'Zh',lines:[1,0,0,1,1,1],
+ judgment:'ความสำเร็จอันยิ่งใหญ่ มุ่งมั่น หากไม่ถูกต้องจะมีโชคร้าย ไม่มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ฟ้าร้องอยู่ใต้ฟ้า กษัตริย์เลี้ยงดูสรรพสิ่งตามฤดูกาล',
+ meaning:'ความบริสุทธิ์และความเป็นธรรมชาติ ทำในสิ่งที่ถูกต้องโดยไม่คาดหวังผลตอบแทน ความตั้งใจบริสุทธิ์นำสู่โชคดี อย่าฝืนธรรมชาติ'},
+// 26
+{nameZh:'大畜',nameEn:'Da Chu',nameThai:'ต้าชู — สะสมใหญ่',up:'G',lo:'Q',lines:[1,1,1,0,0,1],
+ judgment:'มุ่งมั่น ไม่กินที่บ้านนำมาซึ่งโชคดี มีประโยชน์ที่จะข้ามน้ำใหญ่',
+ image:'ฟ้าอยู่ในภูเขา บัณฑิตย์เรียนรู้ประวัติศาสตร์และสะสมคุณธรรม',
+ meaning:'สะสมและกักเก็บพลังงานอย่างยิ่งใหญ่ เวลาแห่งการเรียนรู้และสะสมความรู้ ความอดทนจะนำสู่โอกาสใหญ่ อย่าปล่อยพลังงานเปล่าประโยชน์'},
+// 27
+{nameZh:'頤',nameEn:'Yi',nameThai:'อี — บำรุงเลี้ยง',up:'G',lo:'Zh',lines:[1,0,0,0,0,1],
+ judgment:'มุ่งมั่น สังเกตขากรรไกร แสวงหาอาหารด้วยตัวเอง',
+ image:'ฟ้าร้องอยู่ที่ตีนเขา บัณฑิตย์ระมัดระวังในคำพูดและปานกลางในการกินดื่ม',
+ meaning:'การหล่อเลี้ยงและการดูแล ใส่ใจสิ่งที่คุณบำรุงเลี้ยง ทั้งร่างกาย จิตใจ และผู้อื่น สิ่งที่เราให้ความสนใจจะเติบโต'},
+// 28
+{nameZh:'大過',nameEn:'Da Guo',nameThai:'ต้ากัว — เกินพอดี',up:'D',lo:'X',lines:[0,1,1,1,1,0],
+ judgment:'คานหลักโค้งงอ มีประโยชน์ที่จะไปที่ไหนสักแห่ง ความสำเร็จ',
+ image:'ทะเลสาบท่วมต้นไม้ บัณฑิตย์ยืนหยัดอยู่คนเดียวโดยไม่กลัว ถอนตัวจากโลกโดยไม่เสียใจ',
+ meaning:'ภาระหนักเกินไป สถานการณ์วิกฤต ต้องการการตัดสินใจที่เด็ดขาด ความกล้าหาญในการเผชิญสิ่งผิดปกติ เปลี่ยนแปลงก่อนสายเกินไป'},
+// 29
+{nameZh:'坎',nameEn:'Kan',nameThai:'คาน — อันตราย',up:'Ka',lo:'Ka',lines:[0,1,0,0,1,0],
+ judgment:'มีความจริงใจ มีใจที่สัตย์ซื่อ การกระทำมีเกียรติ ประสบความสำเร็จ',
+ image:'น้ำไหลซ้ำ บัณฑิตย์ดำเนินการตามคุณธรรมและฝึกฝนการสอน',
+ meaning:'อันตรายซ้อนอันตราย ต้องผ่านผ่านความยากลำบาก จงซื่อสัตย์และมีสติ เหมือนน้ำที่ไหลผ่านหิน ความอดทนและความจริงใจจะพาผ่านได้'},
+// 30
+{nameZh:'離',nameEn:'Li',nameThai:'หลี — ไฟ',up:'L',lo:'L',lines:[1,0,1,1,0,1],
+ judgment:'มีประโยชน์ในการมุ่งมั่น ประสบความสำเร็จ การเลี้ยงดูวัวนำมาซึ่งโชคดี',
+ image:'ไฟสองดวง บัณฑิตย์ให้แสงสว่างทั้งสี่ทิศด้วยความสว่างเจิดจ้า',
+ meaning:'ความส่องแสงและการยึดเกาะ เหมือนไฟต้องมีเชื้อ คุณต้องยึดติดกับสิ่งดีงาม ความชัดเจน ปัญญา และแสงสว่างนำทาง'},
+// 31
+{nameZh:'咸',nameEn:'Xian',nameThai:'เสียน — ความรู้สึก',up:'D',lo:'G',lines:[0,0,1,1,1,0],
+ judgment:'ประสบความสำเร็จ มุ่งมั่น แต่งงานนำมาซึ่งโชคดี',
+ image:'ทะเลสาบอยู่บนภูเขา บัณฑิตย์ยอมรับผู้คนด้วยใจเปิดกว้าง',
+ meaning:'ความรู้สึกและแรงดึงดูด ความสัมพันธ์เบ่งบาน ใจเปิดกว้างต่อผู้อื่น ความรู้สึกที่แท้จริงย่อมดึงดูดการตอบสนอง'},
+// 32
+{nameZh:'恆',nameEn:'Heng',nameThai:'เหิง — ยั่งยืน',up:'Zh',lo:'X',lines:[0,1,1,1,0,0],
+ judgment:'ความสำเร็จ ไม่มีโทษ มุ่งมั่น มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ฟ้าร้องและลม บัณฑิตย์ยืนหยัดและไม่เปลี่ยนทิศทาง',
+ meaning:'ความยืนหยัดและความมั่นคง รางวัลมาจากความสม่ำเสมอ อย่าเปลี่ยนแผนกลางคัน ความมุ่งมั่นระยะยาวนำสู่ผลสำเร็จ'},
+// 33
+{nameZh:'遯',nameEn:'Dun',nameThai:'ตุน — ถอยทัพ',up:'Q',lo:'G',lines:[0,0,1,1,1,1],
+ judgment:'ประสบความสำเร็จ ในสิ่งเล็กน้อยมีประโยชน์ในการมุ่งมั่น',
+ image:'ภูเขาอยู่ใต้ฟ้า บัณฑิตย์อยู่ห่างจากชนชั้นต่ำด้วยความเข้มงวดแต่ไม่ด้วยความเกลียดชัง',
+ meaning:'การถอยทัพเชิงกลยุทธ์ ไม่ใช่ความพ่ายแพ้แต่คือปัญญา เวลาที่ควรถอยออกและรวบรวมกำลัง รอโอกาสที่ดีกว่า'},
+// 34
+{nameZh:'大壯',nameEn:'Da Zhuang',nameThai:'ต้าจ้วง — พลังยิ่งใหญ่',up:'Zh',lo:'Q',lines:[1,1,1,1,0,0],
+ judgment:'มุ่งมั่น',
+ image:'ฟ้าร้องอยู่บนฟ้า บัณฑิตย์ไม่เดินในทางที่ไม่ควรเดิน',
+ meaning:'พลังยิ่งใหญ่ที่ต้องใช้อย่างถูกต้อง กำลังมีมาก แต่จงใช้ด้วยปัญญา ความแข็งแกร่งโดยปราศจากศีลธรรมนำสู่การล้มเหลว'},
+// 35
+{nameZh:'晉',nameEn:'Jin',nameThai:'จิ้น — ก้าวหน้า',up:'L',lo:'K',lines:[0,0,0,1,0,1],
+ judgment:'เจ้าเมืองผู้แข็งแกร่งได้รับม้ามากมาย ได้รับเข้าเฝ้าสามครั้งในวันเดียว',
+ image:'ดวงอาทิตย์ขึ้นเหนือแผ่นดิน บัณฑิตย์ส่องสว่างคุณธรรมของตน',
+ meaning:'ความก้าวหน้าอย่างรวดเร็ว เหมือนดวงอาทิตย์ขึ้น ตำแหน่งและการยอมรับกำลังมา จงรับใช้ผู้มีอำนาจด้วยความซื่อสัตย์'},
+// 36
+{nameZh:'明夷',nameEn:'Ming Yi',nameThai:'หมิงอี้ — แสงสว่างมืดหมอง',up:'K',lo:'L',lines:[1,0,1,0,0,0],
+ judgment:'มุ่งมั่นในความยากลำบาก',
+ image:'แสงสว่างลงสู่แผ่นดิน บัณฑิตย์ปกครองมวลชนในขณะที่ซ่อนแสงสว่างของตน',
+ meaning:'ความมืดและการข่มเหง ซ่อนปัญญาของคุณให้ปลอดภัย ความดีอาจถูกข่มเหง แต่ไม่ถูกทำลาย จงอดทนในความมืด'},
+// 37
+{nameZh:'家人',nameEn:'Jia Ren',nameThai:'เจียเหริน — ครอบครัว',up:'X',lo:'L',lines:[1,0,1,0,1,1],
+ judgment:'มีประโยชน์สำหรับผู้หญิงที่จะมุ่งมั่น',
+ image:'ลมออกมาจากไฟ บัณฑิตย์พูดในสิ่งที่มีเนื้อหาและมีความสม่ำเสมอในการกระทำ',
+ meaning:'ความสำคัญของครอบครัวและบ้าน ความสัมพันธ์ในบ้านคือรากฐานของสังคม จงดูแลบ้านและครอบครัวด้วยความรักและระเบียบ'},
+// 38
+{nameZh:'睽',nameEn:'Kui',nameThai:'กุย — ขัดแย้ง',up:'L',lo:'D',lines:[1,1,0,1,0,1],
+ judgment:'ในสิ่งเล็กน้อยโชคดี',
+ image:'ไฟเหนือทะเลสาบ บัณฑิตย์มีความเหมือนกันในสิ่งแตกต่าง',
+ meaning:'ความขัดแย้งและการแตกแยก ผู้คนมองต่างมุม หลีกเลี่ยงการเผชิญหน้าตรงๆ มองหาจุดร่วม ในสิ่งเล็กน้อยยังคงทำได้ดี'},
+// 39
+{nameZh:'蹇',nameEn:'Jian',nameThai:'เจี่ยน — อุปสรรค',up:'Ka',lo:'G',lines:[0,0,1,0,1,0],
+ judgment:'มีประโยชน์ที่จะไปทิศตะวันตกเฉียงใต้ ไม่มีประโยชน์ที่จะไปทิศตะวันออกเฉียงเหนือ มีประโยชน์ที่จะเห็นผู้ยิ่งใหญ่ มุ่งมั่น',
+ image:'น้ำอยู่บนภูเขา บัณฑิตย์หันสู่ตัวเองและขัดเกลาคุณธรรม',
+ meaning:'อุปสรรคขวางทาง ไม่ใช่เวลาบุกหน้า ขอความช่วยเหลือจากผู้มีปัญญา ใช้เวลานี้พัฒนาตัวเอง อุปสรรคมีบทเรียน'},
+// 40
+{nameZh:'解',nameEn:'Jie',nameThai:'เจี่ย — ปลดปล่อย',up:'Zh',lo:'Ka',lines:[0,1,0,1,0,0],
+ judgment:'มีประโยชน์ที่จะไปทิศตะวันตกเฉียงใต้ หากไม่มีที่ไปก็กลับมา หากมีที่ไปก็รีบเร็ว',
+ image:'ฟ้าร้องและฝน บัณฑิตย์ยกโทษให้ผิดพลาดและอภัยความผิด',
+ meaning:'การคลี่คลายและการปลดปล่อย ปมปัญหาคลาย อุปสรรคหมดไป จงเคลื่อนไปข้างหน้าอย่างรวดเร็ว ให้อภัยและก้าวต่อ'},
+// 41
+{nameZh:'損',nameEn:'Sun',nameThai:'ซุน — ลดลง',up:'G',lo:'D',lines:[1,1,0,0,0,1],
+ judgment:'มีความจริงใจ โชคดีอย่างสูงสุด ไม่มีโทษ สามารถมุ่งมั่นได้ มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ภูเขาอยู่ใต้ทะเลสาบ บัณฑิตย์ควบคุมความโกรธและยับยั้งความปรารถนา',
+ meaning:'การลดลงชั่วคราวนำสู่การเพิ่มพูน ควบคุมความต้องการ เสียสละบางส่วนเพื่อประโยชน์ที่ยั่งยืน ความเรียบง่ายมีคุณค่า'},
+// 42
+{nameZh:'益',nameEn:'Yi',nameThai:'อี้ — เพิ่มพูน',up:'X',lo:'Zh',lines:[1,0,0,0,1,1],
+ judgment:'มีประโยชน์ที่จะไปที่ไหนสักแห่ง มีประโยชน์ที่จะข้ามน้ำใหญ่',
+ image:'ลมและฟ้าร้อง บัณฑิตย์เมื่อเห็นความดีก็เลียนแบบ เมื่อมีความผิดพลาดก็แก้ไข',
+ meaning:'การเพิ่มพูนและความเจริญรุ่งเรือง เวลาแห่งการเติบโตและโอกาส จงดำเนินการ สิ่งที่เริ่มต้นตอนนี้จะขยายตัว เวลาดีที่สุดที่จะลงทุน'},
+// 43
+{nameZh:'夬',nameEn:'Guai',nameThai:'กวาย — เด็ดขาด',up:'D',lo:'Q',lines:[1,1,1,1,1,0],
+ judgment:'ประกาศในราชสำนักหลวง ความจริงใจ มีอันตราย แจ้งแก่เมืองของตน ไม่เป็นประโยชน์ที่จะใช้อาวุธ มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ทะเลสาบอยู่บนฟ้า บัณฑิตย์แจกจ่ายความมั่งคั่งลงสู่ผู้อยู่ล่าง และหลีกเลี่ยงการพึ่งพาคุณธรรมของตน',
+ meaning:'การตัดสินใจเด็ดขาด ถึงเวลาเผชิญปัญหาตรงๆ ต้องประกาศความจริงต่อสาธารณะ ไม่ใช้ความรุนแรง แต่ใช้ความเด็ดเดี่ยว'},
+// 44
+{nameZh:'姤',nameEn:'Gou',nameThai:'โกว — การพบ',up:'Q',lo:'X',lines:[0,1,1,1,1,1],
+ judgment:'หญิงที่แข็งแกร่ง อย่าแต่งงานกับสตรีนั้น',
+ image:'ลมอยู่ใต้ฟ้า กษัตริย์ประกาศคำสั่งสู่สี่ทิศ',
+ meaning:'การพบปะที่ไม่ได้ตั้งใจ ระวังผู้ที่เข้าหาด้วยแรงจูงใจที่ซ่อนเร้น สิ่งที่ดูเล็กน้อยอาจส่งผลใหญ่ ระมัดระวังอิทธิพลชั่วร้าย'},
+// 45
+{nameZh:'萃',nameEn:'Cui',nameThai:'ชุ้ย — รวมตัว',up:'D',lo:'K',lines:[0,0,0,1,1,0],
+ judgment:'ประสบความสำเร็จ กษัตริย์เข้าสู่วิหาร มีประโยชน์ที่จะเห็นผู้ยิ่งใหญ่ ประสบความสำเร็จ มุ่งมั่น การใช้สัตว์บูชายัญขนาดใหญ่นำมาซึ่งโชคดี มีประโยชน์ที่จะไปที่ไหนสักแห่ง',
+ image:'ทะเลสาบอยู่เหนือแผ่นดิน บัณฑิตย์ซ่อมอาวุธและเตรียมพร้อมต่อสิ่งที่ไม่คาดฝัน',
+ meaning:'การรวมตัวและการรวบรวม ผู้คนมารวมกัน เวลาแห่งการสร้างพันธมิตร ต้องการผู้นำที่ดี เตรียมพร้อมรับสิ่งไม่คาดฝัน'},
+// 46
+{nameZh:'升',nameEn:'Sheng',nameThai:'เซิง — ก้าวขึ้น',up:'K',lo:'X',lines:[0,1,1,0,0,0],
+ judgment:'ความสำเร็จอันยิ่งใหญ่ จำเป็นต้องเห็นผู้ยิ่งใหญ่ อย่ากังวล การไปทางใต้นำมาซึ่งโชคดี',
+ image:'ไม้เติบโตในแผ่นดิน บัณฑิตย์สะสมความเล็กน้อยเพื่อให้ได้สิ่งสูงและยิ่งใหญ่',
+ meaning:'การก้าวขึ้นอย่างค่อยเป็นค่อยไป เหมือนต้นไม้ที่เติบโต ความก้าวหน้าทีละก้าวนำสู่ความสูงที่ยิ่งใหญ่ ขอคำแนะนำจากผู้มีประสบการณ์'},
+// 47
+{nameZh:'困',nameEn:'Kun',nameThai:'คุน — ถูกกดขี่',up:'D',lo:'Ka',lines:[0,1,0,1,1,0],
+ judgment:'ประสบความสำเร็จ มุ่งมั่น ผู้ยิ่งใหญ่นำมาซึ่งโชคดี ไม่มีโทษ คำพูดไม่มีความหมาย',
+ image:'ทะเลสาบไม่มีน้ำ บัณฑิตย์อุทิศชีวิตเพื่อความสำเร็จแม้อยู่ในอันตราย',
+ meaning:'ความเหนื่อยล้าและการถูกกดขี่ แต่คนดียังคงยืนหยัด อย่าบ่น คำพูดไม่มีประโยชน์ ดำเนินการต่อด้วยความสงบ สถานการณ์จะเปลี่ยน'},
+// 48
+{nameZh:'井',nameEn:'Jing',nameThai:'จิ่ง — บ่อน้ำ',up:'Ka',lo:'X',lines:[0,1,1,0,1,0],
+ judgment:'เมืองอาจเปลี่ยน แต่บ่อน้ำไม่เปลี่ยน ไม่สูญเสียไม่ได้ คนขุดบ่อถึงน้ำ หากเชือกไม่ถึงน้ำ หรือแตกหม้อ โชคร้าย',
+ image:'น้ำอยู่เหนือลม บัณฑิตย์ปลอบใจประชาชนและสนับสนุนกัน',
+ meaning:'ทรัพยากรที่ไม่เปลี่ยนแปลง เหมือนบ่อน้ำที่หล่อเลี้ยงชีวิต พัฒนาทักษะและคุณธรรมที่คงทน สิ่งที่ดีที่สุดมาจากภายใน'},
+// 49
+{nameZh:'革',nameEn:'Ge',nameThai:'เก๋อ — ปฏิวัติ',up:'D',lo:'L',lines:[1,0,1,1,1,0],
+ judgment:'ในวันตัวเองประสบความสำเร็จ ความสำเร็จอันยิ่งใหญ่ มุ่งมั่น ความเสียใจหายไป',
+ image:'ไฟในทะเลสาบ บัณฑิตย์จัดระเบียบปฏิทินและทำให้ฤดูกาลชัดเจน',
+ meaning:'การเปลี่ยนแปลงและการปฏิวัติ เวลาสำหรับการเปลี่ยนแปลงอย่างถอนรากถอนโคน รอให้เวลาสุกงอมก่อน แล้วดำเนินการอย่างเด็ดขาด'},
+// 50
+{nameZh:'鼎',nameEn:'Ding',nameThai:'ติ่ง — หม้อบูชา',up:'L',lo:'X',lines:[0,1,1,1,0,1],
+ judgment:'โชคดีอย่างสูงสุด ประสบความสำเร็จ',
+ image:'ไฟอยู่เหนือลม บัณฑิตย์รักษาตำแหน่งและสมบูรณ์แบบโชคชะตา',
+ meaning:'การเปลี่ยนแปลงและการกลั่นกรอง เหมือนหม้อต้มที่เปลี่ยนวัตถุดิบเป็นอาหาร ความรู้ถูกกลั่นกรองเป็นปัญญา โชคดีมาจากการทำงานที่ถูกต้อง'},
+// 51
+{nameZh:'震',nameEn:'Zhen',nameThai:'เจิ้น — ฟ้าผ่า',up:'Zh',lo:'Zh',lines:[1,0,0,1,0,0],
+ judgment:'ฟ้าผ่า นำมาซึ่งโชคดี ฟ้าผ่า มีความกลัว หัวเราะและพูดจา ฟ้าผ่าในร้อยลี้ ไม่ทำให้ช้อนและเหล้าตก',
+ image:'ฟ้าร้องซ้ำ บัณฑิตย์ด้วยความกลัวและตัวสั่นขัดเกลาตนเอง',
+ meaning:'แรงกระตุ้นจากฟ้าผ่า เหตุการณ์ที่ตกใจ แต่หลังความตกใจมาการตื่นรู้ ความกลัวที่ถูกต้องนำสู่ปัญญา จงตื่นตัวและพร้อม'},
+// 52
+{nameZh:'艮',nameEn:'Gen',nameThai:'เกิ้น — สงบนิ่ง',up:'G',lo:'G',lines:[0,0,1,0,0,1],
+ judgment:'หยุดที่หลัง ไม่รับร่างกาย เดินในลานโดยไม่เห็นคน ไม่มีโทษ',
+ image:'ภูเขาซ้อนภูเขา บัณฑิตย์ไม่คิดเกินขอบเขตของตน',
+ meaning:'ความสงบนิ่งและการหยุด เหมือนภูเขาที่ตั้งมั่น หยุดเมื่อถึงเวลาหยุด เดินหน้าเมื่อถึงเวลาเดิน การทำสมาธิและการไตร่ตรองมีคุณค่า'},
+// 53
+{nameZh:'漸',nameEn:'Jian',nameThai:'เจี้ยน — ค่อยๆก้าวหน้า',up:'X',lo:'G',lines:[0,0,1,0,1,1],
+ judgment:'หญิงแต่งงานนำมาซึ่งโชคดี มุ่งมั่น',
+ image:'ต้นไม้บนภูเขา บัณฑิตย์อาศัยอยู่ในคุณธรรมและปรับปรุงศีลธรรม',
+ meaning:'ความก้าวหน้าทีละก้าวเหมือนนกบินขึ้น เวลาต้องการความอดทน อย่าเร่งรีบ ความสำเร็จที่แท้จริงมาจากการสะสมทีละนิด'},
+// 54
+{nameZh:'歸妹',nameEn:'Gui Mei',nameThai:'กุ้ยเมย์ — แต่งงาน',up:'Zh',lo:'D',lines:[1,1,0,1,0,0],
+ judgment:'การกระทำนำมาซึ่งโชคร้าย ไม่มีประโยชน์',
+ image:'ฟ้าร้องอยู่เหนือทะเลสาบ บัณฑิตย์รู้จักสิ่งชั่วคราวและสิ่งถาวร',
+ meaning:'ความสัมพันธ์ที่ไม่ใช่ตำแหน่งหลัก ต้องระมัดระวังความสัมพันธ์ที่เร่งรีบหรือไม่สมดุล เรียนรู้จากสถานการณ์ปัจจุบัน'},
+// 55
+{nameZh:'豐',nameEn:'Feng',nameThai:'เฟิง — อุดมสมบูรณ์',up:'Zh',lo:'L',lines:[1,0,1,1,0,0],
+ judgment:'ประสบความสำเร็จ กษัตริย์บรรลุถึงสิ่งนี้ อย่าเศร้าโศก ควรเป็นเหมือนดวงอาทิตย์ตอนเที่ยง',
+ image:'ฟ้าร้องและฟ้าผ่า บัณฑิตย์ตัดสินคดีและดำเนินโทษ',
+ meaning:'ความอุดมสมบูรณ์ถึงขีดสุด เหมือนดวงอาทิตย์เที่ยงวัน ช่วงรุ่งเรืองสูงสุด แต่จำไว้ว่าสิ่งทุกอย่างมีวัฏจักร จงใช้โอกาสนี้ให้ดี'},
+// 56
+{nameZh:'旅',nameEn:'Lu',nameThai:'หลี่ว — เดินทาง',up:'L',lo:'G',lines:[0,0,1,1,0,1],
+ judgment:'ประสบความสำเร็จเล็กน้อย มุ่งมั่น โชคดีสำหรับนักเดินทาง',
+ image:'ไฟบนภูเขา บัณฑิตย์ใช้การลงโทษด้วยความสุขุมและไม่ยืดเยื้อการพิจารณา',
+ meaning:'การเดินทางและชีวิตชั่วคราว อยู่ในสถานการณ์ชั่วคราว จงสุภาพและปรับตัว อย่าเอาใจใส่น้อยไปหรือมากไป ความรอบคอบคือสิ่งสำคัญ'},
+// 57
+{nameZh:'巽',nameEn:'Xun',nameThai:'ซวน — อ่อนโยน',up:'X',lo:'X',lines:[0,1,1,0,1,1],
+ judgment:'ประสบความสำเร็จเล็กน้อย มีประโยชน์ที่จะไปที่ไหนสักแห่ง มีประโยชน์ที่จะเห็นผู้ยิ่งใหญ่',
+ image:'ลมพัดตามลม บัณฑิตย์ดำเนินตามเจตนาและกระทำการ',
+ meaning:'ความอ่อนโยนและการแทรกซึม เหมือนลมที่เจาะทะลุทุกที่ด้วยความนุ่มนวล ความยืดหยุ่นและการปรับตัวนำสู่เป้าหมาย'},
+// 58
+{nameZh:'兌',nameEn:'Dui',nameThai:'ตุ้ย — ยินดี',up:'D',lo:'D',lines:[1,1,0,1,1,0],
+ judgment:'ประสบความสำเร็จ มุ่งมั่น',
+ image:'ทะเลสาบซ้อนทะเลสาบ บัณฑิตย์รวมตัวกับมิตรสหายเพื่อสนทนาและฝึกฝน',
+ meaning:'ความยินดีและการแลกเปลี่ยน มิตรภาพและการสนทนาที่มีคุณค่า ความสุขที่แท้จริงมาจากการแบ่งปัน จงเปิดใจและมีน้ำใจ'},
+// 59
+{nameZh:'渙',nameEn:'Huan',nameThai:'หวน — กระจาย',up:'X',lo:'Ka',lines:[0,1,0,0,1,1],
+ judgment:'ประสบความสำเร็จ กษัตริย์เข้าสู่วิหาร มีประโยชน์ที่จะข้ามน้ำใหญ่ มุ่งมั่น',
+ image:'ลมเหนือน้ำ กษัตริย์บูชาสวรรค์และสร้างวิหาร',
+ meaning:'การกระจายและการรวมใหม่ ความแข็งกร้าวละลาย สิ่งที่แข็งทื่อถูกปลดปล่อย ความเป็นหนึ่งเดียวมาจากการรวมจิตใจ ไม่ใช่แค่ร่างกาย'},
+// 60
+{nameZh:'節',nameEn:'Jie',nameThai:'เจี๋ย — ควบคุม',up:'Ka',lo:'D',lines:[1,1,0,0,1,0],
+ judgment:'ประสบความสำเร็จ การควบคุมที่เจ็บปวดไม่ควรยึดมั่น',
+ image:'น้ำเหนือทะเลสาบ บัณฑิตย์สร้างจำนวนและมาตรวัด ศึกษาคุณธรรมและการกระทำ',
+ meaning:'การควบคุมและพอเหมาะพอดี ขีดจำกัดที่ถูกต้องนำสู่เสรีภาพที่แท้จริง ความประหยัดและวินัยสร้างพื้นฐานที่มั่นคง'},
+// 61
+{nameZh:'中孚',nameEn:'Zhong Fu',nameThai:'จงฝู — ความจริงใจ',up:'X',lo:'D',lines:[1,1,0,0,1,1],
+ judgment:'หมูและปลา โชคดี มีประโยชน์ที่จะข้ามน้ำใหญ่ มุ่งมั่น',
+ image:'ลมเหนือทะเลสาบ บัณฑิตย์พิจารณาคดีด้วยความระมัดระวังและชะลอโทษประหาร',
+ meaning:'ความจริงใจจากใจกลาง ความซื่อสัตย์และความจริงใจมีพลังแทรกซึมทุกสิ่ง แม้แต่สัตว์ตอบสนองต่อหัวใจที่จริงใจ'},
+// 62
+{nameZh:'小過',nameEn:'Xiao Guo',nameThai:'เสี่ยวกัว — เกินนิดหน่อย',up:'Zh',lo:'G',lines:[0,0,1,1,0,0],
+ judgment:'ประสบความสำเร็จ มุ่งมั่น สามารถกระทำสิ่งเล็กน้อย ไม่สามารถกระทำสิ่งยิ่งใหญ่ นกบินทิ้งเสียงไว้ ไม่ควรขึ้นสูง ควรอยู่ต่ำ โชคดียิ่ง',
+ image:'ฟ้าร้องเหนือภูเขา บัณฑิตย์แสดงความเคารพเกินในการกระทำ ความเศร้าโศกเกินในความเศร้า ประหยัดเกินในการใช้จ่าย',
+ meaning:'การเกินพอดีเล็กน้อย ทำสิ่งเล็กดีกว่าสิ่งใหญ่ในตอนนี้ ความสุภาพและความระมัดระวังนำสู่ความสำเร็จ อย่าทะเยอทะยานเกิน'},
+// 63
+{nameZh:'既濟',nameEn:'Ji Ji',nameThai:'จี้จี้ — สำเร็จแล้ว',up:'Ka',lo:'L',lines:[1,0,1,0,1,0],
+ judgment:'ประสบความสำเร็จในสิ่งเล็กน้อย มุ่งมั่น โชคดีในตอนเริ่มต้น ความสับสนวุ่นวายในที่สุด',
+ image:'น้ำอยู่เหนือไฟ บัณฑิตย์คิดถึงความเดือดร้อนและป้องกันล่วงหน้า',
+ meaning:'ความสำเร็จที่สมบูรณ์แบบ ทุกสิ่งอยู่ในที่ที่ถูกต้อง แต่ระวัง ความสำเร็จสูงสุดคือจุดเริ่มต้นของการเสื่อม จงระวังและรักษาสิ่งที่มี'},
+// 64
+{nameZh:'未濟',nameEn:'Wei Ji',nameThai:'เว่ยจี้ — ยังไม่สำเร็จ',up:'L',lo:'Ka',lines:[0,1,0,1,0,1],
+ judgment:'ประสบความสำเร็จ หนูตัวเล็กข้ามแม่น้ำเกือบสำเร็จ แต่จมหางเปียก ไม่มีประโยชน์',
+ image:'ไฟเหนือน้ำ บัณฑิตย์ระมัดระวังในการแยกแยะสิ่งต่างๆและรักษาแต่ละสิ่งในที่ของตน',
+ meaning:'ยังไม่เสร็จสิ้น แต่นี่คือจุดเริ่มต้นของวัฏจักรใหม่ ทุกอย่างพร้อมสำหรับการเริ่มใหม่ ดำเนินการด้วยความระมัดระวัง เวลาแห่งการเปลี่ยนผ่าน'},
+];
+
+// =============================================
+// EXTRA — verdict (สรุปสั้น) + advice (คำแนะนำที่ทำได้จริง) ต่อขุ่ย
+// v: 'good' ✓ | 'caution' ⚠ | 'bad' ✗ | 'neutral' ◐
+// =============================================
+const EXTRA = {
+ 1:{v:'good',s:'ช่วงพลังแรง โอกาสดีที่จะริเริ่ม',a:'เดินหน้าอย่างมั่นใจ ใช้ความเป็นผู้นำ แต่อย่าหยิ่งผยอง'},
+ 2:{v:'good',s:'สำเร็จได้ด้วยความอ่อนน้อมและอดทน',a:'เป็นผู้สนับสนุน รับฟัง อย่าชิงนำ ความนิ่งคือพลัง'},
+ 3:{v:'caution',s:'เริ่มต้นยาก ต้องอดทน',a:'อย่ารีบ จัดระเบียบและหาผู้ช่วยก่อนลงมือใหญ่'},
+ 4:{v:'neutral',s:'ช่วงเรียนรู้ ยังไม่รู้จริง',a:'ถ่อมตนหาความรู้ ฟังผู้มีประสบการณ์'},
+ 5:{v:'caution',s:'ยังไม่ถึงเวลา ต้องรอ',a:'อดทนรอ เตรียมพร้อม อย่าฝืนบุกตอนนี้'},
+ 6:{v:'bad',s:'มีข้อขัดแย้ง เสี่ยงเสียหาย',a:'เลี่ยงการทะเลาะ/ฟ้องร้อง ประนีประนอมดีกว่าสู้'},
+ 7:{v:'neutral',s:'ต้องการวินัยและผู้นำที่ดี',a:'จัดระเบียบ ตั้งเป้าชัด นำอย่างเป็นธรรม'},
+ 8:{v:'good',s:'ความร่วมมือนำสู่ความสำเร็จ',a:'หาพันธมิตรที่ใช่ อย่าอยู่โดดเดี่ยว'},
+ 9:{v:'caution',s:'ก้าวหน้าเล็กน้อย ยังไม่ใช่เวลาใหญ่',a:'สะสมกำลัง ขัดเกลาตัวเอง รอจังหวะ'},
+ 10:{v:'caution',s:'เดินบนทางเสี่ยง แต่ผ่านได้ถ้าระวัง',a:'ประพฤติสุภาพ รอบคอบ ก็ปลอดภัย'},
+ 11:{v:'good',s:'ช่วงราบรื่น สมดุล รุ่งเรือง',a:'ใช้โอกาสนี้ลงมือ สิ่งต่างๆ กำลังลงตัว'},
+ 12:{v:'bad',s:'ช่วงตีบตัน ติดขัด',a:'เก็บตัว อดทน อย่าลงทุนใหญ่ตอนนี้'},
+ 13:{v:'good',s:'ร่วมมือกับคนหมู่มากได้ผล',a:'ทำงานเป็นทีม เปิดเผยจริงใจต่อกัน'},
+ 14:{v:'good',s:'ความมั่งคั่งยิ่งใหญ่',a:'ใช้ทรัพยากรอย่างมีปัญญา รู้จักแบ่งปัน'},
+ 15:{v:'good',s:'ความถ่อมตนนำโชค',a:'อย่าโอ้อวด ความสุภาพจะได้รับการยกย่อง'},
+ 16:{v:'good',s:'ช่วงมีแรงบันดาลใจ กระตือรือร้น',a:'ลงมือด้วยใจฮึกเหิม แต่อย่าประมาท'},
+ 17:{v:'good',s:'ปรับตัวตามจังหวะได้ดี',a:'ยืดหยุ่น ติดตามสิ่งถูกต้อง รู้เวลาพัก'},
+ 18:{v:'caution',s:'มีสิ่งเสื่อมเสียที่ต้องแก้',a:'กล้าซ่อมแซมปัญหาเก่า อย่าปล่อยทิ้งไว้'},
+ 19:{v:'good',s:'โอกาสกำลังเข้ามา',a:'เข้าหาผู้คนด้วยความจริงใจ คว้าโอกาส'},
+ 20:{v:'neutral',s:'เวลาสังเกตมากกว่าลงมือ',a:'พิจารณารอบด้านก่อนตัดสินใจ เป็นแบบอย่างที่ดี'},
+ 21:{v:'caution',s:'มีอุปสรรคที่ต้องกำจัด',a:'เด็ดขาดแก้ปัญหาตรงๆ ยุติธรรมแต่หนักแน่น'},
+ 22:{v:'neutral',s:'ความงามภายนอก แต่เนื้อหาสำคัญกว่า',a:'ดูแลภาพลักษณ์พอควร อย่าลืมแก่นแท้'},
+ 23:{v:'bad',s:'ช่วงเสื่อมถอย สูญเสีย',a:'อย่าลงมือ อดทนรอ วัฏจักรจะเปลี่ยน'},
+ 24:{v:'good',s:'การฟื้นตัว เริ่มต้นใหม่',a:'เริ่มใหม่ได้ แสงสว่างกลับมาแล้ว'},
+ 25:{v:'good',s:'ความบริสุทธิ์นำโชค ถ้าทำถูกต้อง',a:'ทำสิ่งถูกต้องโดยไม่หวังผล อย่าฝืนธรรมชาติ'},
+ 26:{v:'good',s:'สะสมพลังครั้งใหญ่',a:'เรียนรู้ อดทนสะสม โอกาสใหญ่รออยู่'},
+ 27:{v:'neutral',s:'ใส่ใจสิ่งที่หล่อเลี้ยงตัวเอง',a:'ระวังคำพูดและการกิน ดูแลกายใจให้ดี'},
+ 28:{v:'caution',s:'ภาระหนักเกิน ช่วงวิกฤต',a:'ตัดสินใจเด็ดขาด เปลี่ยนก่อนสายเกินไป'},
+ 29:{v:'bad',s:'อันตรายซ้อนอันตราย',a:'ซื่อสัตย์ มีสติ ผ่านไปทีละขั้นอย่างระวัง'},
+ 30:{v:'good',s:'ความชัดเจนและปัญญานำทาง',a:'ยึดสิ่งดีงาม ใช้สติปัญญาส่องทาง'},
+ 31:{v:'good',s:'ความสัมพันธ์/แรงดึงดูดดี',a:'เปิดใจ ความจริงใจจะดึงดูดสิ่งดี'},
+ 32:{v:'good',s:'ความสม่ำเสมอให้ผล',a:'ยืนหยัด อย่าเปลี่ยนแผนกลางคัน'},
+ 33:{v:'caution',s:'ถึงเวลาถอย',a:'ถอยอย่างมีศักดิ์ศรี รวบรวมกำลังรอจังหวะ'},
+ 34:{v:'caution',s:'พลังมาก ต้องใช้ให้ถูก',a:'ใช้กำลังด้วยปัญญาและศีลธรรม อย่าบุ่มบ่าม'},
+ 35:{v:'good',s:'ก้าวหน้ารวดเร็ว ได้รับการยอมรับ',a:'เดินหน้า รับใช้/ทำงานด้วยความซื่อสัตย์'},
+ 36:{v:'bad',s:'ช่วงมืดมน ถูกกดดัน',a:'ซ่อนความสามารถไว้ อดทน อย่าเด่นเกินตอนนี้'},
+ 37:{v:'good',s:'ครอบครัว/บ้านคือรากฐาน',a:'ดูแลคนใกล้ตัว สร้างระเบียบในบ้าน'},
+ 38:{v:'caution',s:'ความเห็นต่าง แตกแยก',a:'เลี่ยงปะทะ หาจุดร่วม ทำเรื่องเล็กไปก่อน'},
+ 39:{v:'bad',s:'อุปสรรคขวางทาง',a:'อย่าบุก ขอความช่วยเหลือ ใช้เวลาพัฒนาตัว'},
+ 40:{v:'good',s:'ปมปัญหาคลาย ได้รับการปลดปล่อย',a:'ก้าวต่อเร็วๆ ให้อภัย ปล่อยวางอดีต'},
+ 41:{v:'caution',s:'ต้องเสียสละบางอย่างก่อน',a:'ลดทอน ควบคุมความอยาก เพื่อผลระยะยาว'},
+ 42:{v:'good',s:'ช่วงเติบโต โอกาสขยาย',a:'ลงมือ/ลงทุน สิ่งที่เริ่มตอนนี้จะเติบโต'},
+ 43:{v:'caution',s:'ต้องตัดสินใจเด็ดขาด',a:'เผชิญปัญหาตรงๆ ประกาศความจริง ไม่ใช้กำลัง'},
+ 44:{v:'caution',s:'มีการพบที่ต้องระวัง',a:'ระวังคนเข้าหาด้วยเจตนาแฝง อย่าผูกมัดเร็ว'},
+ 45:{v:'good',s:'ผู้คนมารวมตัวกัน',a:'สร้างพันธมิตร หาผู้นำดี เตรียมรับเหตุไม่คาดฝัน'},
+ 46:{v:'good',s:'ก้าวขึ้นทีละขั้น',a:'ค่อยๆ ไต่ ขอคำแนะนำจากผู้มีประสบการณ์'},
+ 47:{v:'bad',s:'เหนื่อยล้า ถูกบีบคั้น',a:'อย่าบ่น สงบไว้ ยืนหยัด สถานการณ์จะเปลี่ยน'},
+ 48:{v:'good',s:'แหล่งหล่อเลี้ยงที่มั่นคง',a:'พัฒนาทักษะ/คุณธรรมที่คงทน ดึงพลังจากภายใน'},
+ 49:{v:'caution',s:'ถึงเวลาเปลี่ยนแปลงใหญ่',a:'รอจังหวะให้สุก แล้วเปลี่ยนอย่างเด็ดขาด'},
+ 50:{v:'good',s:'การกลั่นกรองสู่สิ่งที่ดี',a:'ทำงานให้ถูกวิธี เปลี่ยนวัตถุดิบเป็นคุณค่า'},
+ 51:{v:'caution',s:'มีเหตุสะเทือน ตกใจ',a:'ตั้งสติ หลังตกใจคือการตื่นรู้ จงพร้อมรับมือ'},
+ 52:{v:'neutral',s:'เวลาหยุดนิ่ง สงบ',a:'รู้จักหยุด ทำสมาธิ ไตร่ตรองก่อนเดินต่อ'},
+ 53:{v:'good',s:'ก้าวหน้าทีละขั้นอย่างมั่นคง',a:'อดทน อย่ารีบ ความสำเร็จมาจากการสะสม'},
+ 54:{v:'bad',s:'อยู่ในตำแหน่งรอง/ไม่สมดุล',a:'ระวังความสัมพันธ์เร่งรีบ เรียนรู้สถานการณ์'},
+ 55:{v:'good',s:'ช่วงรุ่งเรืองสูงสุด',a:'ใช้โอกาสให้เต็มที่ แต่รู้ว่าทุกอย่างมีวัฏจักร'},
+ 56:{v:'caution',s:'อยู่ในสถานะชั่วคราว',a:'สุภาพ ปรับตัว รอบคอบ อย่าเด่นหรือด้อยเกิน'},
+ 57:{v:'neutral',s:'ความนุ่มนวลแทรกซึม',a:'ใช้ความยืดหยุ่นค่อยๆ โน้มน้าว อย่าแข็งกร้าว'},
+ 58:{v:'good',s:'ความยินดีและมิตรภาพ',a:'เปิดใจ แบ่งปัน สนทนาที่มีคุณค่า'},
+ 59:{v:'good',s:'สิ่งแข็งทื่อคลาย รวมใหม่',a:'ละลายความขัดแย้ง รวมใจผู้คนเข้าด้วยกัน'},
+ 60:{v:'neutral',s:'ต้องมีขีดจำกัดที่พอดี',a:'ประหยัด มีวินัย ขีดจำกัดที่ดีให้เสรีภาพ'},
+ 61:{v:'good',s:'ความจริงใจมีพลัง',a:'ซื่อสัตย์จากใจ ความจริงใจชนะทุกสิ่ง'},
+ 62:{v:'caution',s:'ทำเรื่องเล็กดีกว่าเรื่องใหญ่',a:'ถ่อมตน ระวัง อย่าทะเยอทะยานเกิน'},
+ 63:{v:'caution',s:'สำเร็จแล้ว แต่ต้องระวังการเสื่อม',a:'รักษาสิ่งที่มี ระวังอย่าประมาทหลังสำเร็จ'},
+ 64:{v:'neutral',s:'ยังไม่เสร็จ แต่ใกล้เริ่มรอบใหม่',a:'เดินต่อด้วยความระวัง นี่คือช่วงเปลี่ยนผ่าน'},
+};
+
+const VERDICT = {
+ good:    {icon:'✓', label:'เป็นมงคล',  color:'#7ec46a', bg:'rgba(126,196,106,.12)', bd:'rgba(126,196,106,.4)'},
+ caution: {icon:'⚠', label:'ควรระวัง',  color:'#e0b050', bg:'rgba(224,176,80,.12)',  bd:'rgba(224,176,80,.4)'},
+ bad:     {icon:'✗', label:'ยากลำบาก',  color:'#e07060', bg:'rgba(224,112,96,.12)',  bd:'rgba(224,112,96,.4)'},
+ neutral: {icon:'◐', label:'เป็นกลาง',  color:'#8aa0c0', bg:'rgba(138,160,192,.12)', bd:'rgba(138,160,192,.4)'},
+};
+
+// Question categories (for relevance). general = no extra lens.
+const CATS = {
+ general:  {icon:'☯', label:'ทั่วไป'},
+ love:     {icon:'♡', label:'ความรัก'},
+ work:     {icon:'❖', label:'การงาน'},
+ money:    {icon:'⛁', label:'การเงิน'},
+ health:   {icon:'❀', label:'สุขภาพ'},
+ decision: {icon:'⚖', label:'ตัดสินใจ'},
+};
+
+// Category-tailored guidance keyed by verdict. Lets every hexagram speak to the chosen topic.
+const CAT_LENS = {
+ love: {
+  good:    'ความสัมพันธ์ราบรื่น เปิดใจเข้าหากันได้ เป็นช่วงที่ความรักเติบโต',
+  caution: 'ความรักต้องการความระมัดระวัง อย่าใจร้อนหรือบีบคั้น ให้เวลาและความเข้าใจ',
+  bad:     'ความสัมพันธ์มีอุปสรรค เลี่ยงการบังคับหรือทะเลาะ ทบทวนตัวเองก่อน',
+  neutral: 'ความรักอยู่ในช่วงเปลี่ยนผ่าน สื่อสารตรงไปตรงมาและอดทน',
+ },
+ work: {
+  good:    'การงานรุ่งเรือง เหมาะริเริ่มหรือรับงานใหม่ แสดงความสามารถได้เต็มที่',
+  caution: 'งานมีอุปสรรค อย่ารีบร้อน เตรียมพร้อมและรอบคอบก่อนตัดสินใจใหญ่',
+  bad:     'งานติดขัด เลี่ยงความขัดแย้งกับเพื่อนร่วมงานหรือเจ้านาย ตั้งหลักก่อน',
+  neutral: 'งานอยู่ในช่วงปรับเปลี่ยน ทำหน้าที่ให้ดีและรอจังหวะที่เหมาะ',
+ },
+ money: {
+  good:    'การเงินมีแนวโน้มดี เหมาะลงทุนหรือขยายอย่างมีสติ',
+  caution: 'การเงินต้องระวัง อย่าเสี่ยงหรือใช้จ่ายเกินตัว เก็บออมไว้ก่อน',
+  bad:     'การเงินตึงตัว เลี่ยงการกู้ยืมหรือลงทุนเสี่ยง รัดเข็มขัดไว้',
+  neutral: 'การเงินทรงตัว วางแผนรอบคอบและรอโอกาสที่ชัดเจน',
+ },
+ health: {
+  good:    'สุขภาพแข็งแรง เป็นช่วงฟื้นตัวดี รักษาสมดุลต่อไป',
+  caution: 'ดูแลสุขภาพให้ดี อย่าหักโหม พักผ่อนและฟังสัญญาณร่างกาย',
+  bad:     'สุขภาพควรใส่ใจเป็นพิเศษ ปรึกษาผู้เชี่ยวชาญ อย่าละเลยอาการ',
+  neutral: 'สุขภาพอยู่ในช่วงปรับตัว ดูแลพื้นฐานให้สม่ำเสมอ',
+ },
+ decision: {
+  good:    'เป็นจังหวะที่ดีในการตัดสินใจเดินหน้า เชื่อมั่นในทางที่เลือก',
+  caution: 'ยังไม่ควรรีบตัดสินใจ รวบรวมข้อมูลและรอความชัดเจนก่อน',
+  bad:     'ไม่ใช่เวลาที่ดีในการตัดสินใจสำคัญ ชะลอไว้และทบทวนใหม่',
+  neutral: 'การตัดสินใจนี้อยู่ก้ำกึ่ง พิจารณาทั้งสองทางอย่างใจเย็น',
+ },
+};
+
+// Per-line meaning by position (1=bottom..6=top), per changing type.
+// lt 9 = หยางเคลื่อน (แข็ง→อ่อน), lt 6 = หยินเคลื่อน (อ่อน→แข็ง).
+const LINE_POS = {
+ 1:{title:'เส้นที่ 1 — จุดเริ่มต้น/รากฐาน',
+    9:'พลังเริ่มต้นแรงกล้าแต่ยังไม่ถึงเวลา สะสมกำลังไว้ก่อน อย่าเพิ่งบุ่มบ่ามออกตัว',
+    6:'จุดเริ่มต้นยังอ่อนแอ ต้องระวังตั้งแต่ก้าวแรกและวางรากฐานให้มั่นคง'},
+ 2:{title:'เส้นที่ 2 — ภายใน/ความร่วมมือ',
+    9:'มีความสามารถและความมั่นคงภายใน เป็นที่ไว้วางใจ ทำหน้าที่ด้วยความสุขุม',
+    6:'อยู่ในตำแหน่งที่ดี อ่อนน้อมและร่วมมือกับผู้อื่น จะได้รับการสนับสนุน'},
+ 3:{title:'เส้นที่ 3 — หัวเลี้ยวหัวต่อ',
+    9:'อยู่ช่วงเปลี่ยนผ่านที่มีพลังแต่เสี่ยง ระมัดระวังอย่าผลีผลาม',
+    6:'ช่วงเปลี่ยนผ่านที่ไม่มั่นคง รู้จักประมาณตน อย่าฝืนในสิ่งที่เกินกำลัง'},
+ 4:{title:'เส้นที่ 4 — ใกล้ศูนย์กลางอำนาจ',
+    9:'เข้าใกล้อำนาจ ต้องระวังตัวและซื่อสัตย์ อย่าข่มหรือแข่งกับผู้นำ',
+    6:'อยู่ใกล้ผู้ใหญ่ วางตัวนอบน้อมและระมัดระวัง จะปลอดภัย'},
+ 5:{title:'เส้นที่ 5 — ตำแหน่งผู้นำ',
+    9:'ตำแหน่งผู้นำที่สง่างาม ใช้อำนาจอย่างเป็นธรรม เป็นช่วงรุ่งเรืองที่สุด',
+    6:'เป็นผู้นำด้วยความอ่อนโยนและเปิดกว้าง รับฟังผู้อื่นจะนำพาความสำเร็จ'},
+ 6:{title:'เส้นที่ 6 — จุดจบ/เกินพอดี',
+    9:'พลังถึงจุดสูงสุดจนเกินพอดี รู้จักถอยและปล่อยวาง อย่าดันทุรัง',
+    6:'ถึงจุดสิ้นสุดของวงจร เตรียมเปลี่ยนผ่านสู่สิ่งใหม่ด้วยใจสงบ'},
+};
+
+// =============================================
+// APP STATE
+// =============================================
+let question = '';
+let category = 'general';
+let tosses = []; // each: {coins:[0/1,0/1,0/1], sum, lineType}
+let currentLine = 0;
+// current reading result (set by showResult, used by exportText)
+let _hex = null, _changingIdx = [], _transformedHex = null;
+
+// lineType: 6=old yin(changing), 7=young yang, 8=young yin, 9=old yang(changing)
+function lineIsYang(lt){ return lt===7||lt===9; }
+function lineIsChanging(lt){ return lt===6||lt===9; }
+
+// Assign num to each hexagram by index
+for(let i=1;i<=64;i++){ if(H[i]) H[i].num = i; }
+
+function renderCats(){
+  const wrap = document.getElementById('cat-chips');
+  if(!wrap) return;
+  wrap.innerHTML = Object.entries(CATS).map(([key,c])=>
+    `<button type="button" class="cat-chip${key===category?' active':''}" data-cat="${key}" onclick="selectCat('${key}')">`
+    + `<span class="cc-icon">${c.icon}</span><span>${c.label}</span></button>`
+  ).join('');
+}
+function selectCat(key){
+  category = key;
+  document.querySelectorAll('#cat-chips .cat-chip').forEach(b=>
+    b.classList.toggle('active', b.dataset.cat===key));
+}
+renderCats();
+
+function getHexagramByLines(lines){
+  for(let i=1;i<=64;i++){
+    if(H[i].lines.every((v,idx)=>v===lines[idx])) return H[i];
+  }
+  return null;
+}
+
+// =============================================
+// APP LOGIC
+// =============================================
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startReading(){
+  question = document.getElementById('question-input').value.trim();
+  tosses = [];
+  currentLine = 0;
+  // show question in toss screen
+  const qd = document.getElementById('question-display');
+  qd.textContent = question ? '"' + question + '"' : 'การทำนายทั่วไป';
+  updateLinesPreview();
+  updateProgress();
+  document.getElementById('toss-msg').innerHTML = '&nbsp;';
+  show('s-toss');
+}
+
+function updateProgress(){
+  const pct = (currentLine/6)*100;
+  document.getElementById('progress-bar').style.width = pct+'%';
+  document.getElementById('line-count').textContent = currentLine;
+}
+
+function updateLinesPreview(){
+  const container = document.getElementById('lines-preview');
+  container.innerHTML = '';
+  for(let i=0;i<6;i++){
+    const row = document.createElement('div');
+    row.className = 'line-row';
+    if(i<tosses.length){
+      const t = tosses[i];
+      const yang = lineIsYang(t.lineType);
+      const changing = lineIsChanging(t.lineType);
+      if(changing) row.classList.add('changing');
+      row.innerHTML = `<span class="line-num">${i+1}</span><div class="line-gfx">${
+        yang
+          ? '<div class="seg yang"></div>'
+          : '<div class="seg yin-l"></div><div style="width:14px"></div><div class="seg yin-r"></div>'
+      }</div>`;
+    } else {
+      row.classList.add('empty');
+      row.innerHTML = `<span class="line-num">${i+1}</span><div class="line-gfx"><div class="seg yang" style="opacity:.15;flex:1"></div></div>`;
+    }
+    container.appendChild(row);
+  }
+}
+
+async function tossLine(){
+  if(currentLine>=6) return;
+  const btn = document.getElementById('toss-btn');
+  btn.disabled = true;
+
+  // Animate coins
+  const coinEls = [0,1,2].map(i=>document.getElementById('coin'+i));
+  coinEls.forEach(c=>c.classList.add('spinning'));
+
+  await delay(400);
+
+  // Generate random coin results (0=tails=2, 1=heads=3)
+  const coins = [rand(),rand(),rand()];
+  const sum = coins.reduce((a,b)=>a+b+2,0); // each coin: heads=3, tails=2
+
+  coinEls.forEach((c,i)=>{
+    c.classList.remove('spinning');
+    const h = coins[i]===1;
+    c.textContent = h ? '⊙' : '○';
+    c.className = 'coin ' + (h ? 'heads' : 'tails');
+  });
+
+  const lineType = sum; // 6,7,8,9
+  tosses.push({coins, sum, lineType});
+  currentLine++;
+
+  // Show result
+  const yang = lineIsYang(lineType);
+  const changing = lineIsChanging(lineType);
+  const typeName = lineType===6?'เส้นหยิน (เคลื่อน)':lineType===7?'เส้นหยาง':lineType===8?'เส้นหยิน':' เส้นหยาง (เคลื่อน)';
+  const msg = document.getElementById('toss-msg');
+  msg.innerHTML = `เส้นที่ ${currentLine}: <span>${typeName}</span>${changing?' 🔴':''}`;
+
+  updateLinesPreview();
+  updateProgress();
+
+  await delay(300);
+
+  if(currentLine===6){
+    btn.textContent = 'ดูผลการทำนาย →';
+    btn.onclick = showResult;
+    btn.disabled = false;
+  } else {
+    btn.disabled = false;
+  }
+}
+
+function rand(){ return Math.random()<0.5?0:1; }
+function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function showResult(){
+  // Build primary hexagram lines
+  const primaryLines = tosses.map(t=>lineIsYang(t.lineType)?1:0);
+  const primaryHex = getHexagramByLines(primaryLines);
+
+  // Check for changing lines
+  const changingIndices = tosses.map((t,i)=>lineIsChanging(t.lineType)?i:-1).filter(i=>i>=0);
+
+  // Build transformed hexagram
+  let transformedHex = null;
+  if(changingIndices.length>0){
+    const transformedLines = primaryLines.map((v,i)=>changingIndices.includes(i)?1-v:v);
+    transformedHex = getHexagramByLines(transformedLines);
+  }
+
+  // save to globals for exportText
+  _hex = primaryHex; _changingIdx = changingIndices; _transformedHex = transformedHex;
+
+  const rc = document.getElementById('result-content');
+  rc.innerHTML = buildResultHTML(primaryHex, changingIndices, transformedHex);
+  rc.classList.add('fade-in');
+  show('s-result');
+}
+
+function toggleHelp(btn){
+  const ht = btn.parentElement.nextElementSibling;
+  ht.classList.toggle('show');
+}
+
+// label row with a (?) help icon; help text sits in the next sibling div
+function labelHelp(text, help, color){
+  const style = color ? ` style="color:${color}"` : '';
+  return `<div class="sec-label-row"><span class="sec-label"${style}>${text}</span>`
+    + `<button class="help-icon" onclick="toggleHelp(this)" title="คำอธิบาย">?</button></div>`
+    + `<div class="help-text">${help}</div>`;
+}
+
+function buildResultHTML(hex, changingIdx, transformedHex){
+  const hexChar = String.fromCodePoint(0x4DBF + hex.num);
+  const up = TRIGRAMS[hex.up];
+  const lo = TRIGRAMS[hex.lo];
+  let html = `
+<div class="hex-display">
+  <div class="hex-char">${hexChar}</div>
+  <div class="hex-name">
+    <div class="hex-name-zh">${hex.nameZh}</div>
+    <div class="hex-name-num">ขุ่ยที่ ${hex.num} · ${hex.nameEn}</div>
+    <div class="hex-name-thai">${hex.nameThai}</div>
+    <div class="hex-trigrams">${up.sym} ${up.th} (บน) · ${lo.sym} ${lo.th} (ล่าง)</div>
+  </div>
+</div>`;
+
+  // Lines display
+  html += '<div class="lines-display">';
+  for(let i=5;i>=0;i--){
+    const isChanging = changingIdx.includes(i);
+    const yang = hex.lines[i]===1;
+    html += `<div class="result-line ${isChanging?'changing':'static'}">
+      <span class="lnum">${i+1}</span>
+      <div class="lgfx">${
+        yang
+          ? '<div class="lseg yang"></div>'
+          : '<div class="lseg yin"></div><div style="width:10px"></div><div class="lseg yin"></div>'
+      }</div>
+      <div class="ldot" style="${isChanging?'':'opacity:0'}">●</div>
+    </div>`;
+  }
+  html += '</div>';
+
+  // Verdict summary card (คำตอบโดยสรุป)
+  const ex = EXTRA[hex.num];
+  if(ex){
+    const vd = VERDICT[ex.v] || VERDICT.neutral;
+    html += `
+<div class="verdict-card" style="border-color:${vd.bd};background:${vd.bg}">
+  <div class="verdict-pill" style="color:${vd.color};border-color:${vd.bd};background:rgba(0,0,0,.18)">
+    <span class="vp-icon">${vd.icon}</span><span>${vd.label}</span>
+  </div>
+  <div class="verdict-summary">${ex.s}</div>
+  <div class="verdict-advice">
+    <span class="va-label">ควรทำ:</span><span class="va-text">${ex.a}</span>
+  </div>${
+    (CAT_LENS[category] && CAT_LENS[category][ex.v])
+      ? `<div class="cat-lens"><span class="cl-label">${CATS[category].icon} ${CATS[category].label}:</span><span class="cl-text">${CAT_LENS[category][ex.v]}</span></div>`
+      : ''
+  }
+</div>`;
+  }
+
+  if(question){
+    html += `<div class="section"><div class="sec-label">คำถาม</div><div class="sec-body dim">"${question}"</div></div>`;
+  }
+
+  html += `
+<div class="section">
+  ${labelHelp('คำพยากรณ์โบราณ', 'ข้อความดั้งเดิมจากคัมภีร์ (卦辞 กว้าฉือ / Judgment) เขียนโดยพระเจ้าเหวินหวังราว 1,100 ปีก่อน ค.ศ. บอกว่าสถานการณ์เป็นมงคลหรือไม่ มักใช้ภาษาเปรียบเปรยโบราณ')}
+  <div class="sec-body">${hex.judgment}</div>
+</div>
+<div class="section">
+  ${labelHelp('ภาพลักษณ์', 'ภาพจากธรรมชาติ (象辞 เซี่ยงฉือ / Image) ที่เกิดจากตรีแกรมบน+ล่างมารวมกัน เป็นอุปมาสอนว่าควรวางตัวอย่างไร เช่น "น้ำเหนือไฟ" = เตรียมป้องกันปัญหาล่วงหน้า')}
+  <div class="sec-body dim">${hex.image}</div>
+</div>
+<div class="section">
+  ${labelHelp('การตีความ', 'คำอธิบายสมัยใหม่ของขุ่ยนี้ — แปลความหมายโบราณมาสู่สถานการณ์ปัจจุบัน เป็นคำตอบหลักสำหรับคำถามที่คุณถาม')}
+  <div class="sec-body">${hex.meaning}</div>
+</div>`;
+
+  if(changingIdx.length>0 && transformedHex){
+    const lineItems = changingIdx.map(idx=>{
+      const lt = tosses[idx] ? tosses[idx].lineType : (hex.lines[idx]===1?9:6);
+      const pos = LINE_POS[idx+1];
+      const dir = lt===9 ? 'หยาง → หยิน (แข็งกำลังอ่อนลง)' : 'หยิน → หยาง (อ่อนกำลังแข็งขึ้น)';
+      return `<div class="line-item">
+        <div class="li-head">${pos.title} <span class="li-dir">${dir}</span></div>
+        <div class="li-text">${pos[lt]}</div>
+      </div>`;
+    }).join('');
+    html += `<div class="section changing-lines-section">
+      ${labelHelp('🔴 เส้นเคลื่อน (เส้นที่ '+changingIdx.map(i=>i+1).join(', ')+')', 'เส้นสีแดงคือเส้นที่กำลังพลิกเป็นตรงข้าม (หยินเป็นหยาง หรือหยางเป็นหยิน) เป็นจุดที่สถานการณ์กำลังเคลื่อนไหว — นี่คือหัวใจของอี้จิงที่ชื่อว่า "คัมภีร์แห่งการเปลี่ยนแปลง" ยิ่งเส้นเคลื่อนอยู่ตำแหน่งสูง ยิ่งใกล้ผลลัพธ์', '#e05050')}
+      <div class="sec-body dim" style="margin-bottom:10px">แต่ละเส้นที่เคลื่อนมีความหมายเฉพาะตามตำแหน่ง (ล่าง→บน):</div>
+      ${lineItems}
+    </div>`;
+
+    const thChar = String.fromCodePoint(0x4DBF + transformedHex.num);
+    const thu = TRIGRAMS[transformedHex.up];
+    const thl = TRIGRAMS[transformedHex.lo];
+    html += `<div class="transform-arrow">↓</div>
+<div class="hex-display" style="padding-top:16px">
+  <div class="hex-char" style="font-size:4rem">${thChar}</div>
+  <div class="hex-name">
+    <div class="hex-name-zh">${transformedHex.nameZh}</div>
+    <div class="hex-name-num">ขุ่ยที่แปร · ${transformedHex.num} · ${transformedHex.nameEn}</div>
+    <div class="hex-name-thai">${transformedHex.nameThai}</div>
+    <div class="hex-trigrams">${thu.sym} ${thu.th} (บน) · ${thl.sym} ${thl.th} (ล่าง)</div>
+  </div>
+</div>
+<div class="section" style="border-color:#3a4a2a">
+  ${labelHelp('ขุ่ยที่แปรเปลี่ยน — ทิศทางข้างหน้า', 'เมื่อพลิกเส้นเคลื่อนทั้งหมด จะได้ขุ่ยใหม่นี้ขึ้นมา <br><br><b>ขุ่ยตั้งต้น</b> (ด้านบน) = สถานการณ์<b>ปัจจุบัน</b><br><b>ขุ่ยที่แปร</b> (อันนี้) = ทิศทาง<b>อนาคต</b>ที่สถานการณ์กำลังมุ่งไป<br><br>ถ้าไม่มีเส้นแดงเลย จะไม่มีขุ่ยที่แปร = สถานการณ์นิ่ง', '#80c080')}
+  <div class="sec-body">${transformedHex.meaning}</div>
+</div>`;
+  }
+
+  return html;
+}
+
+function resetApp(){
+  tosses = [];
+  currentLine = 0;
+  document.getElementById('question-input').value = '';
+  document.getElementById('toss-btn').textContent = 'โยนเหรียญ';
+  document.getElementById('toss-btn').onclick = tossLine;
+  [0,1,2].forEach(i=>{
+    const c = document.getElementById('coin'+i);
+    c.textContent = '🪙';
+    c.className = 'coin';
+  });
+  show('s-question');
+}
+
+function openAbout(){
+  document.getElementById('about-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeAbout(){
+  document.getElementById('about-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function exportText(){
+  if(!_hex){ return; }
+  const btn = document.getElementById('export-btn');
+  const orig = btn.textContent;
+  const LINE = '─'.repeat(38);
+  const ex   = EXTRA[_hex.num] || {};
+  const vd   = VERDICT[ex.v]  || VERDICT.neutral;
+  const up   = TRIGRAMS[_hex.up], lo = TRIGRAMS[_hex.lo];
+  const catInfo = CATS[category] || CATS.general;
+  const catLens = (CAT_LENS[category] && ex.v) ? CAT_LENS[category][ex.v] : null;
+
+  let t = '';
+  t += LINE + '\n';
+  t += '易經 — คัมภีร์แห่งการเปลี่ยนแปลง\n';
+  t += LINE + '\n\n';
+
+  if(question) t += `คำถาม: "${question}"\n`;
+  if(category !== 'general') t += `หมวด: ${catInfo.icon} ${catInfo.label}\n`;
+  if(question || category !== 'general') t += '\n';
+
+  // hexagram identity
+  t += `◆ ขุ่ยที่ ${_hex.num}  ${_hex.nameZh} (${_hex.nameEn})\n`;
+  t += `   ${_hex.nameThai}\n`;
+  t += `   ${up.sym} ${up.th} (บน) · ${lo.sym} ${lo.th} (ล่าง)\n\n`;
+
+  // verdict
+  t += `[ ${vd.icon} ${vd.label} ]\n`;
+  t += `${ex.s || ''}\n`;
+  if(ex.a) t += `ควรทำ: ${ex.a}\n`;
+  if(catLens) t += `${catInfo.icon} ${catInfo.label}: ${catLens}\n`;
+  t += '\n';
+
+  // judgment
+  t += `━ คำพยากรณ์โบราณ ━\n${_hex.judgment}\n\n`;
+
+  // image
+  t += `━ ภาพลักษณ์ ━\n${_hex.image}\n\n`;
+
+  // meaning
+  t += `━ การตีความ ━\n${_hex.meaning}\n\n`;
+
+  // changing lines
+  if(_changingIdx.length > 0){
+    t += `━ เส้นเคลื่อน (เส้นที่ ${_changingIdx.map(i=>i+1).join(', ')}) ━\n`;
+    _changingIdx.forEach(idx=>{
+      const lt = tosses[idx] ? tosses[idx].lineType : (_hex.lines[idx]===1?9:6);
+      const pos = LINE_POS[idx+1];
+      const dir = lt===9 ? 'หยาง→หยิน' : 'หยิน→หยาง';
+      t += `● ${pos.title} [${dir}]\n   ${pos[lt]}\n`;
+    });
+    t += '\n';
+  }
+
+  // transformed hexagram
+  if(_transformedHex){
+    const thu = TRIGRAMS[_transformedHex.up], thl = TRIGRAMS[_transformedHex.lo];
+    const txEx = EXTRA[_transformedHex.num] || {};
+    t += `━ ขุ่ยที่แปรเปลี่ยน — ทิศทางข้างหน้า ━\n`;
+    t += `◆ ขุ่ยที่ ${_transformedHex.num}  ${_transformedHex.nameZh} (${_transformedHex.nameEn})\n`;
+    t += `   ${_transformedHex.nameThai}\n`;
+    t += `   ${thu.sym} ${thu.th} (บน) · ${thl.sym} ${thl.th} (ล่าง)\n`;
+    t += `${_transformedHex.meaning}\n\n`;
+  }
+
+  t += LINE + '\n';
+  t += '易經 · อี้จิง · คัมภีร์แห่งการเปลี่ยนแปลง\n';
+  t += LINE + '\n';
+
+  // download
+  try{
+    const blob = new Blob([t], {type:'text/plain;charset=utf-8'});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = 'อี้จิง-' + _hex.nameZh + '.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    btn.textContent = '✓ บันทึกแล้ว';
+  }catch(e){
+    btn.textContent = 'เกิดข้อผิดพลาด';
+  }
+  btn.disabled = false;
+  setTimeout(()=>{ btn.textContent = orig; }, 2000);
+}
+
+async function exportImageCanvas(){
+  if(!_hex){ return; }
+  const btn = document.getElementById('export-img-btn');
+  const orig = btn.textContent;
+  btn.textContent = '⏳ กำลังสร้างภาพ…';
+  btn.disabled = true;
+
+  await document.fonts.ready;
+
+  const ex       = EXTRA[_hex.num] || {};
+  const vd       = VERDICT[ex.v]  || VERDICT.neutral;
+  const up       = TRIGRAMS[_hex.up], lo = TRIGRAMS[_hex.lo];
+  const catInfo  = CATS[category] || CATS.general;
+  const catLens  = (CAT_LENS[category] && ex.v) ? CAT_LENS[category][ex.v] : null;
+
+  // Verdict palette (light bg, dark text, accent border)
+  const VPAL = {
+    good    : {bg:'#edf8eb', text:'#2a7a22', bd:'#82c97c'},
+    caution : {bg:'#fdf7e0', text:'#7a5e00', bd:'#d4b200'},
+    bad     : {bg:'#fdf0ee', text:'#8c2020', bd:'#e07070'},
+    neutral : {bg:'#eef1f8', text:'#3a4a7a', bd:'#8090b8'},
+  };
+  const pal = VPAL[ex.v] || VPAL.neutral;
+
+  // Layout constants
+  const W   = 1080;
+  const PAD = 64;
+  const IW  = W - PAD*2;
+  const GOLD = '#b8913a';
+  const DARK = '#1a1a2e';
+  const MID  = '#555577';
+  const LGBG = '#f9f6ef';
+
+  // Helper: wrap Thai text into lines, returns array of strings
+  function wrap(ctx, text, maxW){
+    const words = [];
+    // Thai has no spaces — split by characters but keep spaces if any
+    // Use greedy char approach
+    let cur = '';
+    for(const ch of text){
+      const test = cur + ch;
+      if(ctx.measureText(test).width > maxW && cur.length > 0){
+        words.push(cur); cur = ch;
+      } else { cur = test; }
+    }
+    if(cur) words.push(cur);
+    return words;
+  }
+
+  // Helper: rounded rect
+  function rr(ctx, x, y, w, h, r){
+    if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); }
+    else {
+      ctx.moveTo(x+r,y);
+      ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+      ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+      ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+      ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r);
+      ctx.closePath();
+    }
+  }
+
+  // Draw hexagram lines graphically (6 lines bottom-to-top)
+  // lineArr: array of 6 ints (bottom=idx0 … top=idx5) each 1(yang) or 0(yin)
+  // changingSet: Set of indices that are changing
+  function drawHex(ctx, cx, baseY, lineArr, changingSet){
+    const bW = 280, bH = 16, bGap = 8, gap = 32;
+    const totalH = 6*bH + 5*gap;
+    let y = baseY - totalH;
+    for(let i = 5; i >= 0; i--){
+      const yang = lineArr[i] === 1;
+      const changing = changingSet && changingSet.has(i);
+      const color = changing ? '#e05050' : GOLD;
+      ctx.fillStyle = color;
+      if(yang){
+        // solid bar
+        ctx.beginPath();
+        rr(ctx, cx - bW/2, y, bW, bH, bH/2);
+        ctx.fill();
+      } else {
+        // two half-bars with gap
+        const hw = (bW - bGap*3)/2;
+        ctx.beginPath();
+        rr(ctx, cx - bW/2, y, hw, bH, bH/2);
+        ctx.fill();
+        ctx.beginPath();
+        rr(ctx, cx + bW/2 - hw, y, hw, bH, bH/2);
+        ctx.fill();
+      }
+      y += bH + gap;
+    }
+    return totalH;
+  }
+
+  // ── Two-pass drawing ──────────────────────────────────────────
+  function drawCard(canvas){
+    const ctx = canvas.getContext('2d');
+    const CW = canvas.width;
+
+    // Background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, CW, canvas.height);
+
+    // Gold top bar
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(0, 0, CW, 10);
+
+    let y = 10 + 48; // after top bar + top pad
+
+    // Brand line
+    ctx.font = `500 26px 'Sarabun', sans-serif`;
+    ctx.fillStyle = GOLD;
+    ctx.textAlign = 'center';
+    ctx.fillText('易 經  ·  อี้จิง  ·  คัมภีร์แห่งการเปลี่ยนแปลง', CW/2, y);
+    y += 54;
+
+    // ── Hexagram graphic + names ──────────────────────────────
+    const changingSet = new Set(_changingIdx);
+    const hexH = drawHex(ctx, CW/2, y + 6*16 + 5*32, _hex.lines, changingSet);
+    y += hexH + 28;
+
+    // Chinese name large
+    ctx.font = `bold 68px 'Sarabun', sans-serif`;
+    ctx.fillStyle = DARK;
+    ctx.textAlign = 'center';
+    ctx.fillText(_hex.nameZh, CW/2, y);
+    y += 78;
+
+    // Thai name
+    ctx.font = `500 38px 'Sarabun', sans-serif`;
+    ctx.fillStyle = DARK;
+    ctx.fillText(_hex.nameThai, CW/2, y);
+    y += 48;
+
+    // Hexagram number + English
+    ctx.font = `400 26px 'Sarabun', sans-serif`;
+    ctx.fillStyle = MID;
+    ctx.fillText(`ขุ่ยที่ ${_hex.num}  ·  ${_hex.nameEn}`, CW/2, y);
+    y += 36;
+
+    // Trigrams line
+    ctx.font = `400 24px 'Sarabun', sans-serif`;
+    ctx.fillStyle = MID;
+    ctx.fillText(`${up.sym} ${up.th} (บน)  ·  ${lo.sym} ${lo.th} (ล่าง)`, CW/2, y);
+    y += 48;
+
+    // Thin gold divider
+    ctx.strokeStyle = `rgba(184,145,58,0.3)`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(PAD, y); ctx.lineTo(CW - PAD, y);
+    ctx.stroke();
+    y += 36;
+
+    // ── Verdict pill ──────────────────────────────────────────
+    const pillText = `${vd.icon}  ${vd.label}`;
+    ctx.font = `bold 26px 'Sarabun', sans-serif`;
+    const pillW = ctx.measureText(pillText).width + 56;
+    const pillH = 52;
+    const pillX = (CW - pillW)/2;
+    ctx.beginPath();
+    rr(ctx, pillX, y, pillW, pillH, pillH/2);
+    ctx.fillStyle = pal.bg;
+    ctx.fill();
+    ctx.strokeStyle = pal.bd;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    rr(ctx, pillX, y, pillW, pillH, pillH/2);
+    ctx.stroke();
+    ctx.fillStyle = pal.text;
+    ctx.textAlign = 'center';
+    ctx.fillText(pillText, CW/2, y + 34);
+    y += pillH + 30;
+
+    // ── Summary (bold dark, wrapped) ──────────────────────────
+    if(ex.s){
+      ctx.font = `bold 38px 'Sarabun', sans-serif`;
+      ctx.fillStyle = DARK;
+      ctx.textAlign = 'center';
+      const sumLines = wrap(ctx, ex.s, IW);
+      for(const ln of sumLines){ ctx.fillText(ln, CW/2, y); y += 50; }
+      y += 10;
+    }
+
+    // ── Advice box ────────────────────────────────────────────
+    if(ex.a){
+      ctx.font = `400 28px 'Sarabun', sans-serif`;
+      const advLines = wrap(ctx, '● ' + ex.a, IW - 48);
+      const boxH = advLines.length * 40 + 36;
+      ctx.fillStyle = LGBG;
+      ctx.beginPath(); rr(ctx, PAD, y, IW, boxH, 12); ctx.fill();
+      ctx.fillStyle = GOLD;
+      ctx.beginPath(); rr(ctx, PAD, y, 6, boxH, 4); ctx.fill();
+      ctx.fillStyle = '#3a3020';
+      ctx.textAlign = 'left';
+      let ty = y + 32;
+      for(const ln of advLines){ ctx.fillText(ln, PAD + 28, ty); ty += 40; }
+      y += boxH + 28;
+    }
+
+    // ── Section helper ────────────────────────────────────────
+    function drawSection(label, body, fontSize){
+      fontSize = fontSize || 27;
+      ctx.font = `600 22px 'Sarabun', sans-serif`;
+      ctx.fillStyle = GOLD;
+      ctx.textAlign = 'left';
+      ctx.fillText('━  ' + label, PAD, y);
+      y += 36;
+      ctx.font = `400 ${fontSize}px 'Sarabun', sans-serif`;
+      ctx.fillStyle = '#2a2a40';
+      const lines = wrap(ctx, body, IW);
+      for(const ln of lines){ ctx.fillText(ln, PAD, y); y += fontSize + 12; }
+      y += 18;
+    }
+
+    // ── Thin divider before main text ─────────────────────────
+    y += 8;
+    ctx.strokeStyle = `rgba(184,145,58,0.2)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(CW-PAD, y); ctx.stroke();
+    y += 32;
+
+    // ── Judgment ──────────────────────────────────────────────
+    drawSection('คำพยากรณ์โบราณ', _hex.judgment, 27);
+
+    // ── Image ─────────────────────────────────────────────────
+    drawSection('ภาพลักษณ์', _hex.image, 25);
+
+    // ── Meaning ───────────────────────────────────────────────
+    drawSection('การตีความ', _hex.meaning, 27);
+
+    // ── Changing lines ────────────────────────────────────────
+    if(_changingIdx.length > 0){
+      ctx.font = `600 22px 'Sarabun', sans-serif`;
+      ctx.fillStyle = GOLD;
+      ctx.textAlign = 'left';
+      ctx.fillText(`━  เส้นเคลื่อน (เส้นที่ ${_changingIdx.map(i=>i+1).join(', ')})`, PAD, y);
+      y += 36;
+      _changingIdx.forEach(idx=>{
+        const lt  = tosses[idx] ? tosses[idx].lineType : (_hex.lines[idx]===1 ? 9 : 6);
+        const pos = LINE_POS[idx+1];
+        const dir = lt===9 ? 'หยาง → หยิน' : 'หยิน → หยาง';
+        ctx.font = `600 24px 'Sarabun', sans-serif`;
+        ctx.fillStyle = '#e05050';
+        ctx.textAlign = 'left';
+        ctx.fillText(`● ${pos.title}  [${dir}]`, PAD, y);
+        y += 34;
+        ctx.font = `400 25px 'Sarabun', sans-serif`;
+        ctx.fillStyle = '#2a2a40';
+        const ltLines = wrap(ctx, pos[lt] || '', IW - 24);
+        for(const ln of ltLines){ ctx.fillText(ln, PAD + 24, y); y += 35; }
+        y += 10;
+      });
+      y += 10;
+    }
+
+    // ── Category lens ─────────────────────────────────────────
+    if(catLens && category !== 'general'){
+      ctx.font = `400 26px 'Sarabun', sans-serif`;
+      ctx.fillStyle = MID;
+      ctx.textAlign = 'center';
+      const clLines = wrap(ctx, `${catInfo.icon} ${catInfo.label}: ${catLens}`, IW);
+      for(const ln of clLines){ ctx.fillText(ln, CW/2, y); y += 36; }
+      y += 10;
+    }
+
+    // ── Question ──────────────────────────────────────────────
+    if(question){
+      ctx.font = `italic 26px 'Sarabun', sans-serif`;
+      ctx.fillStyle = MID;
+      ctx.textAlign = 'center';
+      const qLines = wrap(ctx, `"${question}"`, IW);
+      for(const ln of qLines){ ctx.fillText(ln, CW/2, y); y += 36; }
+      y += 10;
+    }
+
+    // ── Transformed hexagram (compact) ────────────────────────
+    if(_transformedHex && _changingIdx.length > 0){
+      y += 8;
+      ctx.strokeStyle = `rgba(184,145,58,0.2)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(CW-PAD, y); ctx.stroke();
+      y += 30;
+
+      // mini hex (inline draw)
+      const mbH = 13, mbW = 180, mgap = 24, mbGap = 7;
+      const mTotalH = 6*mbH + 5*mgap;
+      let my = y;
+      for(let i = 5; i >= 0; i--){
+        const yang = _transformedHex.lines[i] === 1;
+        ctx.fillStyle = GOLD;
+        if(yang){
+          ctx.beginPath(); rr(ctx, CW/2-mbW/2, my, mbW, mbH, mbH/2); ctx.fill();
+        } else {
+          const hw = (mbW - mbGap*3)/2;
+          ctx.beginPath(); rr(ctx, CW/2-mbW/2, my, hw, mbH, mbH/2); ctx.fill();
+          ctx.beginPath(); rr(ctx, CW/2+mbW/2-hw, my, hw, mbH, mbH/2); ctx.fill();
+        }
+        my += mbH + mgap;
+      }
+      y += mTotalH + 20;
+
+      ctx.font = `500 26px 'Sarabun', sans-serif`;
+      ctx.fillStyle = MID;
+      ctx.textAlign = 'center';
+      ctx.fillText('▸ ขุ่ยที่แปรเปลี่ยน', CW/2, y); y += 38;
+
+      ctx.font = `bold 36px 'Sarabun', sans-serif`;
+      ctx.fillStyle = DARK;
+      ctx.fillText(`${_transformedHex.nameZh}  ${_transformedHex.nameThai}`, CW/2, y); y += 48;
+
+      ctx.font = `400 24px 'Sarabun', sans-serif`;
+      ctx.fillStyle = MID;
+      ctx.textAlign = 'center';
+      const thu = TRIGRAMS[_transformedHex.up], thl = TRIGRAMS[_transformedHex.lo];
+      ctx.fillText(`${thu.sym} ${thu.th} · ${thl.sym} ${thl.th}`, CW/2, y); y += 38;
+
+      // judgment
+      ctx.font = `600 22px 'Sarabun', sans-serif`;
+      ctx.fillStyle = GOLD;
+      ctx.textAlign = 'left';
+      ctx.fillText('━  คำพยากรณ์โบราณ', PAD, y); y += 34;
+      ctx.font = `400 25px 'Sarabun', sans-serif`;
+      ctx.fillStyle = '#2a2a40';
+      const tjLines = wrap(ctx, _transformedHex.judgment, IW);
+      for(const ln of tjLines){ ctx.fillText(ln, PAD, y); y += 35; }
+      y += 14;
+
+      // meaning
+      ctx.font = `600 22px 'Sarabun', sans-serif`;
+      ctx.fillStyle = GOLD;
+      ctx.textAlign = 'left';
+      ctx.fillText('━  การตีความ', PAD, y); y += 34;
+      ctx.font = `400 25px 'Sarabun', sans-serif`;
+      ctx.fillStyle = '#2a2a40';
+      const tmLines = wrap(ctx, _transformedHex.meaning, IW);
+      for(const ln of tmLines){ ctx.fillText(ln, PAD, y); y += 35; }
+      y += 14;
+    }
+
+    // ── Footer ────────────────────────────────────────────────
+    y += 28;
+    ctx.strokeStyle = `rgba(184,145,58,0.25)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(CW-PAD, y); ctx.stroke();
+    y += 30;
+
+    ctx.font = `400 24px 'Sarabun', sans-serif`;
+    ctx.fillStyle = MID;
+    ctx.textAlign = 'center';
+    const d = new Date();
+    ctx.fillText(`易經 · อี้จิง · ${d.getFullYear()+543} BE`, CW/2, y);
+    y += 34;
+
+    // Gold bottom bar
+    ctx.fillStyle = GOLD;
+    ctx.fillRect(0, y + 10, CW, 10);
+    y += 20 + 10;
+
+    return y;
+  }
+
+  // Pass 1: measure
+  const tmpC = document.createElement('canvas');
+  tmpC.width = W; tmpC.height = 3000;
+  const totalH = drawCard(tmpC);
+
+  // Pass 2: draw on correctly-sized canvas
+  const canvas = document.createElement('canvas');
+  canvas.width  = W;
+  canvas.height = Math.max(totalH + 20, 900);
+  drawCard(canvas);
+
+  // Download
+  try{
+    const dataUrl = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = 'อี้จิง-' + _hex.nameZh + '.png';
+    a.click();
+    btn.textContent = '✓ บันทึกรูปภาพแล้ว';
+  }catch(e){
+    console.error(e);
+    btn.textContent = 'เกิดข้อผิดพลาด';
+  }
+  btn.disabled = false;
+  setTimeout(()=>{ btn.textContent = orig; btn.disabled = false; }, 2500);
+}
+</script>
+</body>
+</html>
